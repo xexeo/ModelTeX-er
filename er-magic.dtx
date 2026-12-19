@@ -79,7 +79,7 @@
 % \fi
 %    \begin{macrocode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{er-magic}[2026/12/19 v0.1.0 entity-relationship diagrams with TikZ]
+\ProvidesPackage{er-magic}[2026/12/19 v0.1.1 entity-relationship diagrams with TikZ]
 \RequirePackage{base-magic}
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
 %    \end{macrocode}
@@ -286,23 +286,25 @@
   \begingroup
   \bmagicLabelReset\def\ermagic@r@at{}\def\ermagic@r@rest{}\def\ermagic@r@ident{}\def\ermagic@r@rt{}%
   \pgfqkeys{/ermagic/rel}{#1}%
+  \bmagicAnchor\ermagic@xa{#2}\bmagicAnchor\ermagic@xb{#4}%
+  \bmagicAnchorName\ermagic@na{#2}\bmagicAnchorName\ermagic@nb{#4}%
   \def\ermagic@t@chen{chen}\def\ermagic@t@uml{uml}%
   \ifx\ermagic@notation\ermagic@t@chen
-    \ifx\ermagic@r@at\@empty\def\ermagic@r@pos{($(#2)!.5!(#4)$)}\else\let\ermagic@r@pos\ermagic@r@at\fi
-    \edef\ermagic@do{\noexpand\node[er relationship] (r-#2-#4) at \ermagic@r@pos{\unexpanded{#6}};}\ermagic@do%
+    \ifx\ermagic@r@at\@empty\def\ermagic@r@pos{($(\ermagic@na)!.5!(\ermagic@nb)$)}\else\let\ermagic@r@pos\ermagic@r@at\fi
+    \edef\ermagic@do{\noexpand\node[er relationship] (r-\ermagic@na-\ermagic@nb) at \ermagic@r@pos{\unexpanded{#6}};}\ermagic@do%
     \ermagic@cardtxt{#3}\let\ermagic@ca\ermagic@ct\ermagic@cardtxt{#5}\let\ermagic@cb\ermagic@ct
-    \edef\ermagic@do{\noexpand\draw (#2) -- node[pos=.22,above,font=\noexpand\scriptsize]{\ermagic@ca} (r-#2-#4);\noexpand\draw (r-#2-#4) -- node[pos=.78,above,font=\noexpand\scriptsize]{\ermagic@cb} (#4);}\ermagic@do%
+    \edef\ermagic@do{\noexpand\draw (\ermagic@xa) -- node[pos=.22,above,font=\noexpand\scriptsize]{\ermagic@ca} (r-\ermagic@na-\ermagic@nb);\noexpand\draw (r-\ermagic@na-\ermagic@nb) -- node[pos=.78,above,font=\noexpand\scriptsize]{\ermagic@cb} (\ermagic@xb);}\ermagic@do%
     
   \else
     \ifx\ermagic@notation\ermagic@t@idef
       \ifx\ermagic@r@ident\ermagic@true\def\ermagic@dash{}\else\def\ermagic@dash{,dashed}\fi
-      \ermagic@dolink{arrows={-{Circle[length=2mm,fill=black]}}\ermagic@dash,\ermagic@r@rest}{#2}{#4}{#6}%
+      \ermagic@dolink{arrows={-{Circle[length=2mm,fill=black]}}\ermagic@dash,\ermagic@r@rest}{\ermagic@xa}{\ermagic@xb}{#6}%
     \else\ifx\ermagic@notation\ermagic@t@uml
-      \ermagic@dolink{-,\ermagic@r@rest}{#2}{#4}{#6}%
+      \ermagic@dolink{-,\ermagic@r@rest}{\ermagic@xa}{\ermagic@xb}{#6}%
       \ermagic@cardtxt{#3}\let\ermagic@ca\ermagic@ct\ermagic@cardtxt{#5}\let\ermagic@cb\ermagic@ct
-      \edef\ermagic@do{\noexpand\path (#2) -- node[pos=.1,above,font=\noexpand\scriptsize]{\ermagic@ca} node[pos=.9,above,font=\noexpand\scriptsize]{\ermagic@cb} (#4);}\ermagic@do%
+      \edef\ermagic@do{\noexpand\path (\ermagic@xa) -- node[pos=.1,above,font=\noexpand\scriptsize]{\ermagic@ca} node[pos=.9,above,font=\noexpand\scriptsize]{\ermagic@cb} (\ermagic@xb);}\ermagic@do%
     \else
-      \ermagic@dolink{er cards={#3}{#5},\ermagic@r@rest}{#2}{#4}{#6}%
+      \ermagic@dolink{er cards={#3}{#5},\ermagic@r@rest}{\ermagic@xa}{\ermagic@xb}{#6}%
     \fi\fi
   \fi
   \endgroup}
