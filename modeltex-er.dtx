@@ -20,8 +20,13 @@
 \usepackage{lmodern}
 \usepackage{modeltex-er}
 \EnableCrossrefs
-\CodelineIndex
+\PageIndex
 \RecordChanges
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-er.dtx}
   \PrintChanges
@@ -46,13 +51,13 @@
 % \end{abstract}
 %
 % \section{Easy language}
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{ermodel}[notation=crow]            % chen | crow | uml | idef1x
 %   \Entity[at={(0,0)}]{liv}{Livro}{*codigo, titulo, ano}
 %   \Entity[at={(5,0)}]{aut}{Autor}{*id, nome}
 %   \Relationship{liv}{1..N}{aut}{0..N}{escreve}
 % \end{ermodel}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 % \DescribeMacro{\Entity}\cs{Entity}\oarg{opts}\marg{id}\marg{Name}\marg{attributes}:
 % attributes are separated by commas: a leading \texttt{*} marks a key (underlined),
 % \texttt{+} marks a multivalued attribute (double ellipse in Chen, \texttt{[*]} in UML),
@@ -92,9 +97,9 @@
 % \DescribeMacro{\NaryRelationship}\cs{NaryRelationship}\oarg{opts}\marg{id}\marg{name}\marg{list} draws one diamond joined to any number of entities;
 % \meta{list} is a comma list of \meta{entity}\texttt{/}\meta{cardinality}. The diamond is placed at the centroid of the entities, or at \texttt{at=}.
 % Options: \texttt{at}, \texttt{identifying}, \texttt{total} (a comma list of the entity ids with total participation, double line). It is a diamond in every notation.
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \NaryRelationship[total={ens}]{sup}{supplies}{forn/N, proj/N, peca/M, ens/1}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \section{TikZ language}
 % Key attributes are underlined with \cs{modeltexerUnderline}, a rule 1.3pt under the baseline (the primitive \cs{underline} sits too far from the text and \textsf{ulem} and \textsf{soul} break inside nodes).
@@ -103,23 +108,23 @@
 % \texttt{er relationship}, \texttt{er identifying relationship}, \texttt{er total}, \texttt{er isa}.
 % Arrow tips of the crow's foot: \texttt{ERbar}, \texttt{ERmany}, \texttt{ERzero}; the style
 % \texttt{er cards=\{card a\}\{card b\}} sets both ends:
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \draw[er cards={1}{0..N}] (a) -- (b);
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
 %<*package>
 % \fi
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-er}[2026/12/19 v0.3.0 entity-relationship diagrams with TikZ]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Crow's foot arrow tips}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \pgfdeclarearrow{name=ERbar,defaults={length=2.4mm,width=3.6mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
@@ -137,9 +142,9 @@
     \pgfarrowssetlineend{-\pgfarrowlength}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
   drawing code={\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
     \pgfsetfillcolor{white}\pgfusepathqfillstroke}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Cardinalities}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \expandafter\def\csname modeltexer@t@1\endcsname{ERbar[]ERbar[]}
 \expandafter\def\csname modeltexer@t@01\endcsname{ERzero[]ERbar[]}
 \expandafter\def\csname modeltexer@t@N\endcsname{ERmany[]}
@@ -171,9 +176,9 @@
   \modeltexer@tip{#2}\let\modeltexer@sb\modeltexer@spec
   \edef\modeltexer@do{\noexpand\tikzset{arrows={\modeltexer@sa-\modeltexer@sb}}}\modeltexer@do}
 \tikzset{er cards/.code 2 args={\modeltexer@cards{#1}{#2}}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Styles}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \tikzset{
   er entity/.style={modeltex node,minimum width=2.4cm,minimum height=8mm},
   er weak entity/.style={er entity,double,double distance=1.6pt},
@@ -189,10 +194,10 @@
   er isa/.style={draw,isosceles triangle,shape border rotate=90,
     isosceles triangle apex angle=60,inner sep=1.5pt,minimum width=8mm,
     font=\scriptsize\bfseries,fill=white}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Icons}
 % Small vector icons, drawn in a unit of \texttt{1ex} so that they follow the font size.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \definecolor{modeltexer@gold}{HTML}{D9A21B}
 \definecolor{modeltexer@golddark}{HTML}{8A6410}
 \definecolor{modeltexer@fkblue}{HTML}{2E6DA4}
@@ -210,9 +215,9 @@
   \draw[line width=.4pt,draw=modeltexer@attrgray,fill=modeltexer@attrgray!25] (0,.55)--(.5,0)--(0,-.55)--(-.5,0)--cycle;}}
 \newcommand\ernull{{\setlength\fboxsep{.55pt}\setlength\fboxrule{.4pt}%
   \raisebox{.1ex}{\fcolorbox{modeltexer@nullred}{white}{\fontsize{4.8}{4.8}\selectfont\bfseries\color{modeltexer@nullred}N}}}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The prefix characters are read one by one by \cs{modeltexer@iparse}; the flags decide the icons placed before the name (and the badge after it).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newif\ifmodeltexer@icons
 \newif\ifmodeltexer@ipk\newif\ifmodeltexer@ifk\newif\ifmodeltexer@inn
 \newif\ifmodeltexer@imv\newif\ifmodeltexer@ider
@@ -239,9 +244,9 @@
     \ifx\modeltexer@notation\modeltexer@t@chen\ifmodeltexer@ipk\noexpand\modeltexerUnderline{\unexpanded\expandafter{\modeltexer@itext}}\else
       \unexpanded\expandafter{\modeltexer@itext}\fi\else\unexpanded\expandafter{\modeltexer@itext}\fi\fi\fi
     \ifmodeltexer@inn\noexpand\,\noexpand\ernull\fi}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Notation and options}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
 \newcommand\modeltexerset[1]{\pgfqkeys{/modeltexer}{#1}}
 \pgfqkeys{/modeltexer}{
@@ -262,9 +267,9 @@
      {\def\modeltexer@hac{handle active characters in nodes=false}}{\def\modeltexer@hac{}}%
    \expandafter\tikzpicture\expandafter[\modeltexer@hac]}%
   {\endtikzpicture\endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Entities}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newcount\modeltexer@n
 \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@show{}
 \def\modeltexer@e@color{}\def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}
@@ -392,9 +397,9 @@
   \if\noexpand#1*\def\modeltexer@attrkind{1}\else
   \if\noexpand#1+\def\modeltexer@attrkind{2}\else
   \if\noexpand#1\noexpand~\def\modeltexer@attrkind{3}\fi\fi\fi\fi}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Relationships}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltexer@r@at{}
 \def\modeltexer@r@ident{}\def\modeltexer@r@rt{}\def\modeltexer@r@total{}
 \newif\ifmodeltexer@tota\newif\ifmodeltexer@totb
@@ -465,10 +470,10 @@
     \fi\fi
   \fi
   \endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{N-ary relationships}
 % One diamond, joined to any number of entities. The diamond sits at the centroid of the entities unless \texttt{at=} is given.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltexer@n@at{}\def\modeltexer@n@ident{}\def\modeltexer@n@total{}\def\modeltexer@n@rest{}
 \pgfqkeys{/modeltexer/nary}{at/.store in=\modeltexer@n@at,
   identifying/.store in=\modeltexer@n@ident,identifying/.default=true,
@@ -502,9 +507,9 @@
     \modeltexer@do}%
   \endgroup}
 \newcount\modeltexer@m
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \subsection{Generalization / specialization (ISA)}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\modeltexer@isa@at{}\def\modeltexer@isa@type{}\def\modeltexer@isa@total{}
 \def\modeltexer@isa@color{}\def\modeltexer@isa@label{}\def\modeltexer@isa@parent{}
 \def\modeltexer@isa@children{}\def\modeltexer@isa@route{bus}\def\modeltexer@isa@rot{}
@@ -576,7 +581,7 @@
   \fi
   \endgroup}
 \tikzset{modeltex link/.append style={}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
