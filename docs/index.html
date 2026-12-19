@@ -1,15 +1,131 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>er-magic: Entity-relationship diagrams for LaTeX and TikZ</title>
-<meta name="description" content="er-magic: Entity-relationship diagrams with TikZ.">
-<style>:root{--ink:#1b2a4a;--accent:#2E7D6B;--bg:#fafaff;--line:#dcdcee}body{margin:0;font:17px/1.6 system-ui,sans-serif;color:var(--ink);background:var(--bg)}header,main,footer{max-width:880px;margin:0 auto;padding:0 20px}header{padding-top:36px;text-align:center}h1{margin-bottom:.2rem}.tag{font-size:1.2rem}.wip{display:inline-block;background:#fff3d1;border:1px solid #e0c36a;border-radius:6px;padding:.3rem .8rem}.btn{display:inline-block;margin:.3rem;padding:.6rem 1.1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}h2{margin-top:2rem;border-bottom:2px solid var(--line)}pre{background:#fff;border:1px solid var(--line);padding:14px;overflow:auto;border-radius:6px}footer{padding:30px 20px 50px;font-size:.9rem;color:#555}.package-logo{display:block;width:min(100%, 440px);height:auto;margin:0 auto}</style>
-<link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
-<body><header><img class="package-logo" src="logo.png" width="1200" height="400" alt="er-magic logo"><h1>er-magic</h1>
-<p class="tag">Entity-relationship diagrams for LaTeX, drawn by TikZ.</p>
-<p class="wip">First version: Chen, crow's foot and UML notations.</p>
-<a class="btn" href="https://github.com/xexeo/er-magic">Source on GitHub</a></header>
-<main><h2>What it is</h2><p>Entity-relationship diagrams: Chen, crow's foot and UML notations from one description. Part of the <i>-magic</i> family (<a href="https://xexeo.github.io/bpmnx/">bpmnx</a>, <a href="https://xexeo.github.io/uml-magic/">uml-magic</a>, <a href="https://github.com/xexeo/base-magic">base-magic</a>), sharing nodes, links, routing and arrow-label positioning (<code>label pos</code>, <code>label at</code>, <code>label align</code>, <code>label rotate</code>).</p>
-<h2>Two languages</h2><p>An easy language with short commands, and a TikZ language of styles and macros on which the easy one is built.</p>
-<h2>Install</h2><p>Everything comes from one literate source, <code>er-magic.dtx</code>; run <code>latex er-magic.ins</code> to generate the package. Requires <code>base-magic</code>. License: LPPL 1.3c.</p></main>
-<footer>By Geraldo Xexéo, PESC/COPPE/UFRJ. Declaration of AI use: written by Claude Sonnet 5.5 (claude-sonnet-5-5) through Claude Code, 2026-12-19; human review pending.</footer>
-<script src="https://xexeo.github.io/assets/footer.js" defer></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>er-magic — Entity-Relationship Diagrams for LaTeX & TikZ</title>
+  <meta name="description" content="Draw Chen, crow's foot (Information Engineering) and UML entity-relationship diagrams in LaTeX/TikZ from a single description.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/er-magic/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/er-magic/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="nav-brand" href="./">
+        <img src="favicon.svg" alt="er-magic icon">
+        <span>er<span class="suffix">-magic</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#languages">Languages</a>
+        <a href="#install">Install</a>
+        <a href="#family">Family</a>
+        <a class="nav-hub" href="https://xexeo.github.io/diagram-magic/">✦ Diagram Magic</a>
+        <a href="https://github.com/xexeo/er-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page">EN</a>
+          <a href="pt/">PT-BR</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="logo.png" alt="er-magic logo">
+        </div>
+        <div class="badges">
+          <span class="badge stable">v0.1.0 · First Release</span>
+          <span class="badge neutral">LaTeX / TikZ</span>
+          <span class="badge neutral">LPPL 1.3c</span>
+        </div>
+        <h1>Entity-relationship diagrams for LaTeX, drawn with TikZ</h1>
+        <p class="lead">Write entities, attributes, relationships and cardinalities once, then switch seamlessly between Chen, crow's foot (Information Engineering) and UML notations with a single option.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/er-magic" rel="noopener" target="_blank">Source on GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/diagram-magic/">Diagram Magic Catalog ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">What it is</h2>
+        <p class="sec-sub">Part of the Diagram Magic family, built on base-magic for shared routing and arrow-label positioning.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">Notations</span>
+            <h3>Three notations, one source</h3>
+            <p>Switch between <code>notation=crow</code>, <code>notation=chen</code> and <code>notation=uml</code> without rewriting entities or relationships.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Cardinalities</span>
+            <h3>Flexible cardinality syntax</h3>
+            <p>Supports <code>1</code>, <code>0..1</code>, <code>N</code>, <code>1..N</code>, <code>0..N</code> (with <code>*</code> and <code>M</code> aliases) and custom TikZ crow's foot arrow tips.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Attributes</span>
+            <h3>Keys & weak entities</h3>
+            <p>Comma-separated attributes with <code>*</code> marking primary keys, weak entities via <code>weak</code>, and configurable attribute direction in Chen notation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="languages">
+      <div class="wrap">
+        <h2 class="sec-title">Two languages: Easy & TikZ</h2>
+        <p class="sec-sub">Use the concise <code>ermodel</code> environment for rapid modeling, or drop down to the underlying TikZ styles and crow's foot arrow tips (<code>ERbar</code>, <code>ERmany</code>, <code>ERzero</code>).</p>
+        <pre><code>\usepackage{er-magic}
+
+\begin{ermodel}[notation=crow]   % chen | crow | uml
+  \Entity[at={(0,0)}]{book}{Book}{*code, title, year}
+  \Entity[at={(5.5,0)}]{auth}{Author}{*id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{writes}
+\end{ermodel}</code></pre>
+        <pre><code>% Direct TikZ layer: crow's foot arrow tips on any path
+\draw[er cards={1}{0..N}] (book) -- (auth);</code></pre>
+      </div>
+    </section>
+
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Install & source</h2>
+        <p class="sec-sub">Everything is generated from a single literate source, <code>er-magic.dtx</code>. Run <code>latex er-magic.ins</code> to extract <code>er-magic.sty</code>, and <code>lualatex er-magic.dtx</code> to typeset the manual. Requires <code>base-magic</code>. License: LPPL 1.3c.</p>
+        <pre><code>latex er-magic.ins
+lualatex er-magic.dtx</code></pre>
+      </div>
+    </section>
+
+    <section id="family">
+      <div class="wrap">
+        <h2 class="sec-title">The Diagram Magic family</h2>
+        <p class="sec-sub">All packages share the same visual design language and the common <code>base-magic</code> core.</p>
+        <div class="family-pills">
+          <a class="family-pill hub" href="https://xexeo.github.io/diagram-magic/">✦ Diagram Magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
+          <a class="family-pill" href="https://xexeo.github.io/base-magic/">base-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/">dfd-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/idef-magic/">idef-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/">pertcpm-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/aris-magic/">aris-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/">organograma-magic</a>
+          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/">archmate-magic</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="ai-note">
+    <div class="wrap">By Geraldo Xexéo (PESC/COPPE/UFRJ). Declaration of AI use: package initially written by Claude Sonnet 5.5 through Claude Code (2026-12-19); bilingual web page redesigned with AI assistance; human review pending.</div>
+  </div>
+
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>
