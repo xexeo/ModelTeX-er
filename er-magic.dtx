@@ -1,0 +1,259 @@
+% \iffalse meta-comment
+%
+% er-magic.dtx -- entity-relationship diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Compile this file to typeset the manual; run  latex er-magic.ins  to generate
+% er-magic.sty (the .ins is written by hand).
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{er-magic}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{er-magic.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{er-magic.sty}
+% \title{The \textsf{er-magic} package\thanks{Corresponds to \textsf{er-magic}~\fileversion, \filedate.}}
+% \author{Geraldo Xexéo\\ PESC/COPPE/UFRJ}
+% \date{19 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% Entity-relationship diagrams in three notations --- Chen, crow's foot (information
+% engineering) and UML --- from a single description. Changing the notation is changing one
+% option; the entities, attributes, relationships and cardinalities stay the same. There are two
+% languages: an easy one (\cs{Entity}, \cs{Relationship}) and the TikZ one (styles and arrow
+% tips) on which the easy one is built. It is part of the \textsf{-magic} family
+% and uses \textsf{base-magic}.
+% \end{abstract}
+%
+% \section{Easy language}
+% \begin{verbatim}
+% \begin{ermodel}[notation=crow]            % chen | crow | uml
+%   \Entity[at={(0,0)}]{liv}{Livro}{*codigo, titulo, ano}
+%   \Entity[at={(5,0)}]{aut}{Autor}{*id, nome}
+%   \Relationship{liv}{1..N}{aut}{0..N}{escreve}
+% \end{ermodel}
+% \end{verbatim}
+% \DescribeMacro{\Entity}\cs{Entity}\oarg{opts}\marg{id}\marg{Name}\marg{attributes}:
+% attributes are separated by commas, a leading \texttt{*} marks a key. Options: \texttt{at},
+% \texttt{weak}, \texttt{attr dir} (\texttt{up}, \texttt{down}, \texttt{left}, \texttt{right};
+% attributes of Chen's notation), \texttt{attributes=false}.
+% \DescribeMacro{\Relationship}\cs{Relationship}\oarg{opts}\marg{a}\marg{card a}\marg{b}\marg{card b}\marg{name}
+% joins two entities. Cardinalities: \texttt{1}, \texttt{0..1}, \texttt{N}, \texttt{1..N}, \texttt{0..N} (\texttt{*} and
+% \texttt{M} are the same as \texttt{N}). The options \texttt{route} and the four label keys of
+% \textsf{base-magic} apply; \texttt{at} places the diamond in Chen's notation.
+% In Chen's notation the relationship is a diamond between the entities, the other notations
+% draw the line directly, with the name on it.
+%
+% \section{TikZ language}
+% Styles: \texttt{er entity}, \texttt{er weak entity}, \texttt{er entity attrs} (name and attributes in
+% one box), \texttt{er attribute}, \texttt{er key}, \texttt{er relationship}. Arrow tips of the crow's foot:
+% \texttt{ERbar}, \texttt{ERmany}, \texttt{ERzero}; the style \texttt{er cards=\{card a\}\{card b\}} sets both ends:
+% \begin{verbatim}
+% \draw[er cards={1}{0..N}] (a) -- (b);
+% \end{verbatim}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{er-magic}[2026/12/19 v0.1.0 entity-relationship diagrams with TikZ]
+\RequirePackage{base-magic}
+\usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
+%    \end{macrocode}
+% \subsection{Crow's foot arrow tips}
+%    \begin{macrocode}
+\pgfdeclarearrow{name=ERbar,defaults={length=2.4mm,width=3.6mm},
+  setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
+    \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
+  drawing code={\pgfpathmoveto{\pgfpoint{-.5\pgfarrowlength}{.5\pgfarrowwidth}}%
+    \pgfpathlineto{\pgfpoint{-.5\pgfarrowlength}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
+\pgfdeclarearrow{name=ERmany,defaults={length=3.6mm,width=3.6mm},
+  setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
+    \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
+  drawing code={\pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
+    \pgfpathlineto{\pgfpoint{0pt}{.5\pgfarrowwidth}}%
+    \pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
+    \pgfpathlineto{\pgfpoint{0pt}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
+\pgfdeclarearrow{name=ERzero,defaults={length=2.8mm,width=2.8mm},
+  setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
+    \pgfarrowssetlineend{-\pgfarrowlength}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
+  drawing code={\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
+    \pgfsetfillcolor{white}\pgfusepathqfillstroke}}
+%    \end{macrocode}
+% \subsection{Cardinalities}
+%    \begin{macrocode}
+\def\ermagic@t@1{ERbar[]ERbar[]}
+\def\ermagic@t@01{ERzero[]ERbar[]}
+\def\ermagic@t@N{ERmany[]}
+\def\ermagic@t@1N{ERmany[]ERbar[]}
+\def\ermagic@t@0N{ERmany[]ERzero[]}
+\def\ermagic@norm#1{\expandafter\ermagic@norma\detokenize{#1}\relax}
+\def\ermagic@norma#1\relax{\edef\ermagic@n{\ermagic@strip#1..\relax}}
+\def\ermagic@cardkey#1{%
+  \def\ermagic@a{#1}%
+  \edef\ermagic@a{\expandafter\ermagic@dots\detokenize{#1}..\relax}%
+  \edef\ermagic@a{\expandafter\ermagic@star\ermagic@a*\relax}}
+\def\ermagic@dots#1..#2..\relax{#1#2}
+\def\ermagic@star#1*#2\relax{#1\ifx\relax#2\relax\else N\fi}
+\def\ermagic@tip#1{%
+  \ermagic@cardkey{#1}%
+  \@ifundefined{ermagic@t@\ermagic@a}%
+    {\def\ermagic@a{N}\PackageWarning{er-magic}{Unknown cardinality `#1'}}{}%
+  \csname ermagic@t@\ermagic@a\endcsname}
+\tikzset{er cards/.style 2 args={arrows={\ermagic@tip{#1}-\ermagic@tip{#2}}}}
+%    \end{macrocode}
+% \subsection{Styles}
+%    \begin{macrocode}
+\tikzset{
+  er entity/.style={bmagic node,minimum width=2.4cm,minimum height=8mm},
+  er weak entity/.style={er entity,double,double distance=1.6pt},
+  er entity attrs/.style={bmagic node,rectangle split,rectangle split parts=2,
+    rectangle split part align={center,left},align=left,minimum width=3cm},
+  er attribute/.style={draw,ellipse,font=\footnotesize,inner sep=2pt,minimum height=6mm},
+  er key/.style={er attribute,text=black},
+  er relationship/.style={draw,diamond,aspect=1.8,inner sep=1pt,font=\small}}
+%    \end{macrocode}
+% \subsection{Notation and options}
+%    \begin{macrocode}
+\def\ermagic@notation{crow}\def\ermagic@showattr{true}
+\newcommand\ermagicset[1]{\pgfqkeys{/ermagic}{#1}}
+\pgfqkeys{/ermagic}{
+  notation/.store in=\ermagic@notation,
+  attributes/.store in=\ermagic@showattr}
+\DeclareOption{chen}{\def\ermagic@notation{chen}}
+\DeclareOption{crow}{\def\ermagic@notation{crow}}
+\DeclareOption{uml}{\def\ermagic@notation{uml}}
+\ProcessOptions\relax
+\newenvironment{ermodel}[1][]{%
+  \begingroup\ermagicset{#1}\begin{tikzpicture}[every node/.append style={}]}%
+  {\end{tikzpicture}\endgroup}
+%    \end{macrocode}
+% \subsection{Entities}
+%    \begin{macrocode}
+\newcount\ermagic@n
+\def\ermagic@e@at{}\def\ermagic@e@weak{er entity}\def\ermagic@e@dir{up}\def\ermagic@e@show{}
+\pgfqkeys{/ermagic/ent}{
+  at/.store in=\ermagic@e@at,
+  weak/.code={\def\ermagic@e@weak{er weak entity}},
+  attr dir/.store in=\ermagic@e@dir,
+  attributes/.store in=\ermagic@e@show}
+\newcommand\Entity[4][]{%
+  \begingroup
+  \def\ermagic@e@at{}\def\ermagic@e@weak{er entity}\def\ermagic@e@dir{up}%
+  \let\ermagic@e@show\ermagic@showattr
+  \pgfqkeys{/ermagic/ent}{#1}%
+  \ifx\ermagic@e@at\@empty\def\ermagic@e@atopt{}\else\edef\ermagic@e@atopt{,at=\ermagic@e@at}\fi
+  \def\ermagic@e@list{#4}%
+  \ermagic@n=0
+  \@for\ermagic@x:=\ermagic@e@list\do{\ifx\ermagic@x\@empty\else\global\advance\ermagic@n 1\fi}%
+  \def\ermagic@t@chen{chen}%
+  \ifx\ermagic@notation\ermagic@t@chen
+    \node[\ermagic@e@weak\ermagic@e@atopt] (#2) {#3};%
+    \ifx\ermagic@e@show\ermagic@true\ermagic@bubbles{#2}\fi
+  \else
+    \ifnum\ermagic@n>0 \ifx\ermagic@e@show\ermagic@true
+      \def\ermagic@body{}\ermagic@mkbody
+      \node[er entity attrs,\ifx\ermagic@e@weak\ermagic@weak double,double distance=1.6pt,\fi
+        \ifx\ermagic@e@at\@empty\else at=\ermagic@e@at\fi] (#2)
+        {\textbf{#3}\nodepart{two}\ermagic@body};%
+    \else
+      \node[\ermagic@e@weak\ermagic@e@atopt] (#2) {#3};%
+    \fi\else
+      \node[\ermagic@e@weak\ermagic@e@atopt] (#2) {#3};%
+    \fi
+  \fi
+  \endgroup}
+\def\ermagic@true{true}\def\ermagic@weak{er weak entity}
+\def\ermagic@mkbody{%
+  \def\ermagic@sep{}%
+  \@for\ermagic@x:=\ermagic@e@list\do{%
+    \ifx\ermagic@x\@empty\else
+      \edef\ermagic@body{\ermagic@body\ermagic@sep\unexpanded\expandafter{\ermagic@fmt\ermagic@x\relax}}%
+      \def\ermagic@sep{\\}\fi}}
+\def\ermagic@fmt{\@ifnextchar*\ermagic@fmtkey\ermagic@fmtplain}
+\def\ermagic@fmtkey*#1\relax{\underline{#1}}
+\def\ermagic@fmtplain#1\relax{#1}
+\def\ermagic@bubbles#1{%
+  \ermagic@n=0
+  \@for\ermagic@x:=\ermagic@e@list\do{%
+    \ifx\ermagic@x\@empty\else
+      \global\advance\ermagic@n 1
+      \pgfmathsetmacro\ermagic@k{\ermagic@n-1}%
+      \edef\ermagic@do{\noexpand\ermagic@bubble{#1}{\ermagic@k}{\unexpanded\expandafter{\ermagic@x}}}%
+      \ermagic@do
+    \fi}}
+\def\ermagic@bubble#1#2#3{%
+  \def\ermagic@d{\ermagic@e@dir}%
+  \pgfmathsetmacro\ermagic@off{(#2-(\the\ermagic@total-1)/2)*2.5}%
+  \ermagic@placebubble{#1}{#3}}
+\def\ermagic@placebubble#1#2{%
+  \def\ermagic@u{up}\def\ermagic@dn{down}\def\ermagic@l{left}
+  \ifx\ermagic@d\ermagic@u \def\ermagic@pos{\ermagic@off,1.7}\else
+  \ifx\ermagic@d\ermagic@dn \def\ermagic@pos{\ermagic@off,-1.7}\else
+  \ifx\ermagic@d\ermagic@l \def\ermagic@pos{-3.3,\ermagic@off}\else
+  \def\ermagic@pos{3.3,\ermagic@off}\fi\fi\fi
+  \edef\ermagic@do{\noexpand\ermagic@bubblenode{#1}{\ermagic@pos}{\unexpanded{#2}}}%
+  \ermagic@do}
+\newcount\ermagic@total
+\def\ermagic@bubblenode#1#2#3{%
+  \ermagic@isattrkey#3\relax
+  \node[\ifermagic@iskey er key\else er attribute\fi] (#1-b\the\ermagic@n) at ($(#1)+(#2)$) {\ermagic@fmt#3\relax};%
+  \draw (#1) -- (#1-b\the\ermagic@n);}
+\newif\ifermagic@iskey
+\def\ermagic@isattrkey{\@ifnextchar*{\ermagic@iskeytrue\@gobble}{\ermagic@iskeyfalse\@gobble}}
+%    \end{macrocode}
+% \subsection{Relationships}
+%    \begin{macrocode}
+\def\ermagic@r@at{}
+\pgfqkeys{/ermagic/rel}{at/.store in=\ermagic@r@at,
+  .unknown/.code={\expandafter\def\expandafter\ermagic@r@rest\expandafter{\ermagic@r@rest,\pgfkeyscurrentname=#1}}}
+\bmagicLabelInstall{/ermagic/rel}
+\newcommand\Relationship[6][]{%
+  \begingroup
+  \bmagicLabelReset\def\ermagic@r@at{}\def\ermagic@r@rest{}%
+  \pgfqkeys{/ermagic/rel}{#1}%
+  \def\ermagic@t@chen{chen}\def\ermagic@t@uml{uml}%
+  \ifx\ermagic@notation\ermagic@t@chen
+    \ifx\ermagic@r@at\@empty\def\ermagic@r@pos{$(#2)!.5!(#4)$}\else\def\ermagic@r@pos{\ermagic@r@at}\fi
+    \node[er relationship] (r-#2-#4) at (\ermagic@r@pos) {#6};%
+    \draw (#2) -- node[pos=.22,above,font=\scriptsize]{#3} (r-#2-#4);%
+    \draw (r-#2-#4) -- node[pos=.78,above,font=\scriptsize]{#5} (#4);%
+  \else
+    \ifx\ermagic@notation\ermagic@t@uml
+      \bmagicLink[style={-,\ermagic@r@rest},label pos=n]{#2}{#4}{#6}%
+      \path (#2) -- node[pos=.1,above,font=\scriptsize]{#3} node[pos=.9,above,font=\scriptsize]{#5} (#4);%
+    \else
+      \bmagicLink[style={er cards={#3}{#5},\ermagic@r@rest}]{#2}{#4}{#6}%
+    \fi
+  \fi
+  \endgroup}
+\tikzset{bmagic link/.append style={}}
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
+\endinput
