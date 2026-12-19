@@ -110,6 +110,16 @@
 \expandafter\def\csname ermagic@t@N\endcsname{ERmany[]}
 \expandafter\def\csname ermagic@t@1N\endcsname{ERmany[]ERbar[]}
 \expandafter\def\csname ermagic@t@0N\endcsname{ERmany[]ERzero[]}
+\expandafter\def\csname ermagic@mm@1\endcsname{(1,1)}
+\expandafter\def\csname ermagic@mm@01\endcsname{(0,1)}
+\expandafter\def\csname ermagic@mm@N\endcsname{(0,N)}
+\expandafter\def\csname ermagic@mm@1N\endcsname{(1,N)}
+\expandafter\def\csname ermagic@mm@0N\endcsname{(0,N)}
+\def\ermagic@cardtxt#1{%
+  \def\ermagic@cf{minmax}%
+  \ifx\ermagic@cardfmt\ermagic@cf
+    \ermagic@cardkey{#1}\expandafter\let\expandafter\ermagic@ct\csname ermagic@mm@\ermagic@a\endcsname
+  \else\def\ermagic@ct{#1}\fi}
 \def\ermagic@cardkey#1{%
   \def\ermagic@a{#1}%
   \edef\ermagic@a{\expandafter\ermagic@dots\detokenize{#1}....\relax}%
@@ -140,35 +150,42 @@
 %    \end{macrocode}
 % \subsection{Notation and options}
 %    \begin{macrocode}
-\def\ermagic@notation{crow}\def\ermagic@showattr{true}
+\def\ermagic@notation{crow}\def\ermagic@showattr{true}\def\ermagic@cardfmt{range}\def\ermagic@cardfmt{range}
 \newcommand\ermagicset[1]{\pgfqkeys{/ermagic}{#1}}
 \pgfqkeys{/ermagic}{
   notation/.code={\edef\ermagic@notation{#1}},
-  attributes/.code={\edef\ermagic@showattr{#1}}}
+  attributes/.code={\edef\ermagic@showattr{#1}},
+  cards/.code={\edef\ermagic@cardfmt{#1}}}
 \DeclareOption{chen}{\def\ermagic@notation{chen}}
 \DeclareOption{crow}{\def\ermagic@notation{crow}}
 \DeclareOption{uml}{\def\ermagic@notation{uml}}
 \DeclareOption{idef1x}{\def\ermagic@notation{idef1x}}
 \ProcessOptions\relax
 \newenvironment{ermodel}[1][]{%
-  \begingroup\ermagicset{#1}\begin{tikzpicture}[every node/.append style={}]}%
-  {\end{tikzpicture}\endgroup}
+  \begingroup\ermagicset{#1}%
+   \pgfkeysifdefined{/tikz/handle active characters in nodes}%
+     {\def\ermagic@hac{handle active characters in nodes=false}}{\def\ermagic@hac{}}%
+   \expandafter\tikzpicture\expandafter[\ermagic@hac]}%
+  {\endtikzpicture\endgroup}
 %    \end{macrocode}
 % \subsection{Entities}
 %    \begin{macrocode}
 \newcount\ermagic@n
 \def\ermagic@e@at{}\def\ermagic@e@weak{er entity}\def\ermagic@e@dir{up}\def\ermagic@e@show{}
+\def\ermagic@e@color{}
 \pgfqkeys{/ermagic/ent}{
+  color/.store in=\ermagic@e@color,
   at/.store in=\ermagic@e@at,
   weak/.code={\def\ermagic@e@weak{er weak entity}},
   attr dir/.store in=\ermagic@e@dir,
   attributes/.store in=\ermagic@e@show}
 \newcommand\Entity[4][]{%
   \begingroup
-  \def\ermagic@e@at{}\def\ermagic@e@weak{er entity}\def\ermagic@e@dir{up}%
+  \def\ermagic@e@at{}\def\ermagic@e@weak{er entity}\def\ermagic@e@dir{up}\def\ermagic@e@color{}%
   \let\ermagic@e@show\ermagic@showattr
   \pgfqkeys{/ermagic/ent}{#1}%
   \ifx\ermagic@e@at\@empty\def\ermagic@e@atopt{}\else\edef\ermagic@e@atopt{,at={\ermagic@e@at}}\fi
+  \ifx\ermagic@e@color\@empty\else\edef\ermagic@e@atopt{\ermagic@e@atopt,fill=\ermagic@e@color}\fi
   \def\ermagic@e@list{#4}%
   \ermagic@n=0
   \@for\ermagic@x:=\ermagic@e@list\do{\ifx\ermagic@x\@empty\else\global\advance\ermagic@n 1\fi}%
@@ -221,8 +238,12 @@
   \savebox\ermagic@ulbox{#1}\usebox\ermagic@ulbox\kern-\wd\ermagic@ulbox
   \rule[-1.3pt]{\wd\ermagic@ulbox}{0.4pt}}
 \def\ermagic@fmtstore#1#2\relax{%
-  \if\noexpand#1*\ermagic@pkeytrue\ifx\ermagic@notation\ermagic@t@idef\def\ermagic@piece{#2}\else\def\ermagic@piece{\ermagicUnderline{#2}}\fi\else\ermagic@pkeyfalse\def\ermagic@piece{#1#2}\fi}
-\def\ermagic@fmt#1#2\relax{\if\noexpand#1*\ermagicUnderline{#2}\else#1#2\fi}
+  \if\noexpand#1*\ermagic@pkeytrue
+    \ifx\ermagic@notation\ermagic@t@idef\def\ermagic@piece{#2}\else\def\ermagic@piece{\ermagicUnderline{#2}}\fi
+  \else\ermagic@pkeyfalse
+    \if\noexpand#1+\def\ermagic@piece{\textit{#2}}\else\def\ermagic@piece{#1#2}\fi
+  \fi}
+\def\ermagic@fmt#1#2\relax{\if\noexpand#1*\ermagicUnderline{#2}\else\if\noexpand#1+\textit{#2}\else#1#2\fi\fi}
 \def\ermagic@bubbles#1{%
   \ermagic@n=0
   \@for\ermagic@x:=\ermagic@e@list\do{%
@@ -253,30 +274,35 @@
 % \subsection{Relationships}
 %    \begin{macrocode}
 \def\ermagic@r@at{}
-\def\ermagic@r@ident{}
+\def\ermagic@r@ident{}\def\ermagic@r@rt{}
+\def\ermagic@dolink#1#2#3#4{\edef\ermagic@lo{\ermagic@r@rt style={#1}}\expandafter\bmagicLink\expandafter[\ermagic@lo]{#2}{#3}{#4}}
 \pgfqkeys{/ermagic/rel}{at/.store in=\ermagic@r@at,
+  route/.code={\edef\ermagic@r@rt{\ermagic@r@rt route=#1,}},
+  bend/.code={\edef\ermagic@r@rt{\ermagic@r@rt bend=#1,}},
   identifying/.code={\def\ermagic@r@ident{true}},
   .unknown/.code={\expandafter\def\expandafter\ermagic@r@rest\expandafter{\ermagic@r@rest,\pgfkeyscurrentname=#1}}}
 \bmagicLabelInstall{/ermagic/rel}
 \newcommand\Relationship[6][]{%
   \begingroup
-  \bmagicLabelReset\def\ermagic@r@at{}\def\ermagic@r@rest{}\def\ermagic@r@ident{}%
+  \bmagicLabelReset\def\ermagic@r@at{}\def\ermagic@r@rest{}\def\ermagic@r@ident{}\def\ermagic@r@rt{}%
   \pgfqkeys{/ermagic/rel}{#1}%
   \def\ermagic@t@chen{chen}\def\ermagic@t@uml{uml}%
   \ifx\ermagic@notation\ermagic@t@chen
     \ifx\ermagic@r@at\@empty\def\ermagic@r@pos{($(#2)!.5!(#4)$)}\else\let\ermagic@r@pos\ermagic@r@at\fi
     \edef\ermagic@do{\noexpand\node[er relationship] (r-#2-#4) at \ermagic@r@pos{\unexpanded{#6}};}\ermagic@do%
-    \draw (#2) -- node[pos=.22,above,font=\scriptsize]{#3} (r-#2-#4);%
-    \draw (r-#2-#4) -- node[pos=.78,above,font=\scriptsize]{#5} (#4);%
+    \ermagic@cardtxt{#3}\let\ermagic@ca\ermagic@ct\ermagic@cardtxt{#5}\let\ermagic@cb\ermagic@ct
+    \edef\ermagic@do{\noexpand\draw (#2) -- node[pos=.22,above,font=\noexpand\scriptsize]{\ermagic@ca} (r-#2-#4);\noexpand\draw (r-#2-#4) -- node[pos=.78,above,font=\noexpand\scriptsize]{\ermagic@cb} (#4);}\ermagic@do%
+    
   \else
     \ifx\ermagic@notation\ermagic@t@idef
       \ifx\ermagic@r@ident\ermagic@true\def\ermagic@dash{}\else\def\ermagic@dash{,dashed}\fi
-      \bmagicLink[style={arrows={-{Circle[length=2mm,fill=black]}}\ermagic@dash,\ermagic@r@rest}]{#2}{#4}{#6}%
+      \ermagic@dolink{arrows={-{Circle[length=2mm,fill=black]}}\ermagic@dash,\ermagic@r@rest}{#2}{#4}{#6}%
     \else\ifx\ermagic@notation\ermagic@t@uml
-      \bmagicLink[style={-,\ermagic@r@rest},label pos=n]{#2}{#4}{#6}%
-      \path (#2) -- node[pos=.1,above,font=\scriptsize]{#3} node[pos=.9,above,font=\scriptsize]{#5} (#4);%
+      \ermagic@dolink{-,\ermagic@r@rest}{#2}{#4}{#6}%
+      \ermagic@cardtxt{#3}\let\ermagic@ca\ermagic@ct\ermagic@cardtxt{#5}\let\ermagic@cb\ermagic@ct
+      \edef\ermagic@do{\noexpand\path (#2) -- node[pos=.1,above,font=\noexpand\scriptsize]{\ermagic@ca} node[pos=.9,above,font=\noexpand\scriptsize]{\ermagic@cb} (#4);}\ermagic@do%
     \else
-      \bmagicLink[style={er cards={#3}{#5},\ermagic@r@rest}]{#2}{#4}{#6}%
+      \ermagic@dolink{er cards={#3}{#5},\ermagic@r@rest}{#2}{#4}{#6}%
     \fi\fi
   \fi
   \endgroup}
