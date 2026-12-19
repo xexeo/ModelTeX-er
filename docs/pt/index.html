@@ -139,6 +139,25 @@
   \ISA[d,total,at={(7.7,-0.6)}]{isa2}{emp}{faculty, staff}
 \end{ermodel}</code></pre>
         <div class="fig"><img src="../ex-isa.png" alt="Exemplo de diagrama ER com generalização e especialização ISA"></div>
+        <h3 style="margin-top:32px;">Ícones: chave primária, chave estrangeira, não nulo (<code>icons=true</code>)</h3>
+        <p>Os prefixos combinam em qualquer ordem: <code>*</code> chave primária, <code>@</code> chave estrangeira, <code>!</code> não nulo; os atributos comuns recebem um marcador. Os ícones são desenhos vetoriais que acompanham o tamanho da fonte, nas quatro notações.</p>
+        <pre><code>\begin{ermodel}
+  \Entity[at={(0,0)}]{cli}{Customer}{*!id, !name, email, ~age}
+  \Entity[at={(6.4,0)}]{ord}{Order}{*!id, @!customer\_id, placed\_at, +tags}
+  \Relationship{cli}{1}{ord}{0..N}{places}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="../ex-icons.png" alt="Entidades em pé-de-galinha com ícones de chave, chave estrangeira e não nulo"></div>
+
+        <h3 style="margin-top:32px;">Relacionamento n-ário (Chen)</h3>
+        <p>Um losango ligado a qualquer número de entidades, com uma cardinalidade por entidade e participação total opcional.</p>
+        <pre><code>\begin{ermodel}
+  \Entity[at={(0,0)},attributes=false]{sup}{Supplier}{*id}
+  \Entity[at={(6,0)},attributes=false]{prj}{Project}{*id}
+  \Entity[at={(3,-3.4)},attributes=false]{prt}{Part}{*id}
+  \NaryRelationship[total={prj}]{sp}{supplies}{sup/N, prj/M, prt/P}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="../ex-nary.png" alt="Relacionamento ternário de Chen entre Fornecedor, Projeto e Peça"></div>
+
       </div>
     </section>
 

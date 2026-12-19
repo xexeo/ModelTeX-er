@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-er.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-er}[2026/12/19 v0.2.0 entity-relationship diagrams with TikZ]
+\ProvidesPackage{modeltex-er}[2026/12/19 v0.3.0 entity-relationship diagrams with TikZ]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
 \pgfdeclarearrow{name=ERbar,defaults={length=2.4mm,width=3.6mm},
@@ -78,16 +78,62 @@
   er isa/.style={draw,isosceles triangle,shape border rotate=90,
     isosceles triangle apex angle=60,inner sep=1.5pt,minimum width=8mm,
     font=\scriptsize\bfseries,fill=white}}
+\definecolor{modeltexer@gold}{HTML}{D9A21B}
+\definecolor{modeltexer@golddark}{HTML}{8A6410}
+\definecolor{modeltexer@fkblue}{HTML}{2E6DA4}
+\definecolor{modeltexer@nullred}{HTML}{B03A2E}
+\definecolor{modeltexer@attrgray}{HTML}{6B7780}
+\newcommand\erkey{\tikz[baseline=-.45ex,x=1ex,y=1ex,line cap=round,line join=round]{%
+  \draw[line width=.45pt,draw=modeltexer@golddark,fill=modeltexer@gold] (0,0) circle (.62);
+  \fill[white] (-.16,.14) circle (.17);
+  \draw[line width=.8pt,modeltexer@golddark] (.6,0)--(2.05,0) (1.5,0)--(1.5,-.62) (2.0,0)--(2.0,-.5);}}
+\newcommand\erfk{\tikz[baseline=-.45ex,x=1ex,y=1ex,line cap=round,line join=round]{%
+  \draw[line width=.55pt,draw=modeltexer@fkblue,fill=white] (0,0) circle (.62);
+  \draw[line width=.8pt,modeltexer@fkblue] (.6,0)--(2.05,0) (1.5,0)--(1.5,-.62) (2.0,0)--(2.0,-.5);
+  \draw[line width=.55pt,modeltexer@fkblue,-{Stealth[length=.5ex,width=.5ex]}] (0,.9)--(0,.15);}}
+\newcommand\erattr{\tikz[baseline=-.45ex,x=1ex,y=1ex]{%
+  \draw[line width=.4pt,draw=modeltexer@attrgray,fill=modeltexer@attrgray!25] (0,.55)--(.5,0)--(0,-.55)--(-.5,0)--cycle;}}
+\newcommand\ernull{{\setlength\fboxsep{.55pt}\setlength\fboxrule{.4pt}%
+  \raisebox{.1ex}{\fcolorbox{modeltexer@nullred}{white}{\fontsize{4.8}{4.8}\selectfont\bfseries\color{modeltexer@nullred}N}}}}
+\newif\ifmodeltexer@icons
+\newif\ifmodeltexer@ipk\newif\ifmodeltexer@ifk\newif\ifmodeltexer@inn
+\newif\ifmodeltexer@imv\newif\ifmodeltexer@ider
+\def\modeltexer@iparse#1#2\relax{%
+  \ifx\relax#1\let\modeltexer@inext\relax\else
+  \if\noexpand#1*\modeltexer@ipktrue\def\modeltexer@inext{\modeltexer@iparse#2\relax\relax}\else
+  \if\noexpand#1@\modeltexer@ifktrue\def\modeltexer@inext{\modeltexer@iparse#2\relax\relax}\else
+  \if\noexpand#1!\modeltexer@inntrue\def\modeltexer@inext{\modeltexer@iparse#2\relax\relax}\else
+  \if\noexpand#1+\modeltexer@imvtrue\def\modeltexer@inext{\modeltexer@iparse#2\relax\relax}\else
+  \if\noexpand#1\noexpand~\modeltexer@idertrue\def\modeltexer@inext{\modeltexer@iparse#2\relax\relax}\else
+  \def\modeltexer@itext{#1#2}\let\modeltexer@inext\relax
+  \fi\fi\fi\fi\fi\fi
+  \modeltexer@inext}
+\def\modeltexer@ipiece#1#2\relax{%
+  \modeltexer@ipkfalse\modeltexer@ifkfalse\modeltexer@innfalse\modeltexer@imvfalse\modeltexer@iderfalse
+  \def\modeltexer@itext{}\modeltexer@iparse#1#2\relax\relax
+  \def\modeltexer@t@chen{chen}%
+  \edef\modeltexer@piece{%
+    \ifmodeltexer@ipk\noexpand\erkey\noexpand\,\fi
+    \ifmodeltexer@ifk\noexpand\erfk\noexpand\,\fi
+    \ifmodeltexer@ipk\else\ifmodeltexer@ifk\else\noexpand\erattr\noexpand\,\fi\fi
+    \ifmodeltexer@imv\noexpand\textit{\unexpanded\expandafter{\modeltexer@itext}}\else
+    \ifmodeltexer@ider/\unexpanded\expandafter{\modeltexer@itext}\else
+    \ifx\modeltexer@notation\modeltexer@t@chen\ifmodeltexer@ipk\noexpand\modeltexerUnderline{\unexpanded\expandafter{\modeltexer@itext}}\else
+      \unexpanded\expandafter{\modeltexer@itext}\fi\else\unexpanded\expandafter{\modeltexer@itext}\fi\fi\fi
+    \ifmodeltexer@inn\noexpand\,\noexpand\ernull\fi}}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
 \newcommand\modeltexerset[1]{\pgfqkeys{/modeltexer}{#1}}
 \pgfqkeys{/modeltexer}{
   notation/.code={\edef\modeltexer@notation{#1}},
   attributes/.code={\edef\modeltexer@showattr{#1}},
-  cards/.code={\edef\modeltexer@cardfmt{#1}}}
+  cards/.code={\edef\modeltexer@cardfmt{#1}},
+  icons/.code={\edef\modeltexer@iv{#1}\ifx\modeltexer@iv\modeltexer@true\modeltexer@iconstrue\else\modeltexer@iconsfalse\fi},
+  icons/.default=true}
 \DeclareOption{chen}{\def\modeltexer@notation{chen}}
 \DeclareOption{crow}{\def\modeltexer@notation{crow}}
 \DeclareOption{uml}{\def\modeltexer@notation{uml}}
 \DeclareOption{idef1x}{\def\modeltexer@notation{idef1x}}
+\DeclareOption{icons}{\modeltexer@iconstrue}
 \ProcessOptions\relax
 \newenvironment{ermodel}[1][]{%
   \begingroup\modeltexerset{#1}%
@@ -166,6 +212,9 @@
   \savebox\modeltexer@ulbox{#1}\usebox\modeltexer@ulbox\kern-\wd\modeltexer@ulbox
   \rule[-1.3pt]{\wd\modeltexer@ulbox}{0.4pt}}
 \def\modeltexer@fmtstore#1#2\relax{%
+  \ifmodeltexer@icons\modeltexer@ipiece#1#2\relax\relax
+    \ifmodeltexer@ipk\modeltexer@pkeytrue\else\modeltexer@pkeyfalse\fi
+  \else
   \if\noexpand#1*\modeltexer@pkeytrue
     \ifx\modeltexer@notation\modeltexer@t@idef\def\modeltexer@piece{#2}\else\def\modeltexer@piece{\modeltexerUnderline{#2}}\fi
   \else\modeltexer@pkeyfalse
@@ -174,12 +223,13 @@
     \else
       \if\noexpand#1\noexpand~\def\modeltexer@piece{/#2}\else\def\modeltexer@piece{#1#2}\fi
     \fi
-  \fi}
+  \fi\fi}
 \def\modeltexer@fmt#1#2\relax{%
+  \ifmodeltexer@icons\modeltexer@ipiece#1#2\relax\relax\modeltexer@piece\else
   \if\noexpand#1*\modeltexerUnderline{#2}\else
   \if\noexpand#1+#2\else
   \if\noexpand#1\noexpand~#2\else
-  #1#2\fi\fi\fi}
+  #1#2\fi\fi\fi\fi}
 \def\modeltexer@bubbles#1{%
   \modeltexer@n=0
   \@for\modeltexer@x:=\modeltexer@e@list\do{%
@@ -212,9 +262,12 @@
   \draw (#1) -- (#1-b\the\modeltexer@n);}
 \def\modeltexer@chk#1#2\relax{%
   \def\modeltexer@attrkind{0}%
+  \ifmodeltexer@icons\modeltexer@ipiece#1#2\relax\relax
+    \ifmodeltexer@ipk\def\modeltexer@attrkind{1}\else\ifmodeltexer@imv\def\modeltexer@attrkind{2}\else\ifmodeltexer@ider\def\modeltexer@attrkind{3}\fi\fi\fi
+  \else
   \if\noexpand#1*\def\modeltexer@attrkind{1}\else
   \if\noexpand#1+\def\modeltexer@attrkind{2}\else
-  \if\noexpand#1\noexpand~\def\modeltexer@attrkind{3}\fi\fi\fi}
+  \if\noexpand#1\noexpand~\def\modeltexer@attrkind{3}\fi\fi\fi\fi}
 \def\modeltexer@r@at{}
 \def\modeltexer@r@ident{}\def\modeltexer@r@rt{}\def\modeltexer@r@total{}
 \newif\ifmodeltexer@tota\newif\ifmodeltexer@totb
@@ -285,6 +338,39 @@
     \fi\fi
   \fi
   \endgroup}
+\def\modeltexer@n@at{}\def\modeltexer@n@ident{}\def\modeltexer@n@total{}\def\modeltexer@n@rest{}
+\pgfqkeys{/modeltexer/nary}{at/.store in=\modeltexer@n@at,
+  identifying/.store in=\modeltexer@n@ident,identifying/.default=true,
+  total/.store in=\modeltexer@n@total,total/.default=,
+  .unknown/.code={\edef\modeltexer@n@rest{\modeltexer@n@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\modeltexer@n@split#1/#2/#3\relax{\def\modeltexer@n@e{#1}\def\modeltexer@n@c{#2}}
+\newcommand\NaryRelationship[4][]{%
+  \begingroup
+  \def\modeltexer@n@at{}\def\modeltexer@n@ident{}\def\modeltexer@n@total{}\def\modeltexer@n@rest{}%
+  \pgfqkeys{/modeltexer/nary}{#1}%
+  \modeltexer@n=0
+  \modeltexEach{#4}{\modeltexer@n@item}{\advance\modeltexer@n 1 }%
+  \ifx\modeltexer@n@at\@empty
+    \def\modeltexer@n@sum{}\modeltexer@m=0
+    \modeltexEach{#4}{\modeltexer@n@item}{%
+      \expandafter\modeltexer@n@split\modeltexer@n@item//\relax
+      \advance\modeltexer@m 1
+      \edef\modeltexer@n@sum{\modeltexer@n@sum\ifnum\modeltexer@m>1 +\fi1/\the\modeltexer@n*(\modeltexer@n@e)}}%
+    \edef\modeltexer@n@pos{($\modeltexer@n@sum$)}%
+  \else\let\modeltexer@n@pos\modeltexer@n@at\fi
+  \ifx\modeltexer@n@ident\modeltexer@true\def\modeltexer@n@style{er identifying relationship}\else\def\modeltexer@n@style{er relationship}\fi
+  \edef\modeltexer@do{\noexpand\node[\modeltexer@n@style\modeltexer@n@rest] (#2) at \modeltexer@n@pos {\unexpanded{#3}};}\modeltexer@do
+  \modeltexEach{#4}{\modeltexer@n@item}{%
+    \expandafter\modeltexer@n@split\modeltexer@n@item//\relax
+    \modeltexer@cardtxt{\modeltexer@n@c}\let\modeltexer@n@ct\modeltexer@ct
+    \modeltexer@totafalse
+    \edef\modeltexer@n@tl{,\modeltexer@n@total,}\edef\modeltexer@n@el{,\modeltexer@n@e,}%
+    \expandafter\expandafter\expandafter\in@\expandafter\expandafter\expandafter{\expandafter\modeltexer@n@el\expandafter}\expandafter{\modeltexer@n@tl}%
+    \ifin@\modeltexer@totatrue\fi
+    \edef\modeltexer@do{\noexpand\draw[\ifmodeltexer@tota er total\fi] (#2) -- node[pos=.72,auto,font=\noexpand\scriptsize]{\modeltexer@n@ct} (\modeltexer@n@e);}%
+    \modeltexer@do}%
+  \endgroup}
+\newcount\modeltexer@m
 \def\modeltexer@isa@at{}\def\modeltexer@isa@type{}\def\modeltexer@isa@total{}
 \def\modeltexer@isa@color{}\def\modeltexer@isa@label{}\def\modeltexer@isa@parent{}
 \def\modeltexer@isa@children{}\def\modeltexer@isa@route{bus}\def\modeltexer@isa@rot{}

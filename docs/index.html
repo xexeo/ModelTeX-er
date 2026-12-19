@@ -139,6 +139,25 @@
   \ISA[d,total,at={(7.7,-0.6)}]{isa2}{emp}{faculty, staff}
 \end{ermodel}</code></pre>
         <div class="fig"><img src="ex-isa.png" alt="ISA generalization and specialization ER diagram example"></div>
+        <h3 style="margin-top:32px;">Icons: primary key, foreign key, not null (<code>icons=true</code>)</h3>
+        <p>Prefixes combine in any order: <code>*</code> primary key, <code>@</code> foreign key, <code>!</code> not null; plain attributes get a small marker. The icons are vector drawings that follow the font size, in all four notations.</p>
+        <pre><code>\begin{ermodel}
+  \Entity[at={(0,0)}]{cli}{Customer}{*!id, !name, email, ~age}
+  \Entity[at={(6.4,0)}]{ord}{Order}{*!id, @!customer\_id, placed\_at, +tags}
+  \Relationship{cli}{1}{ord}{0..N}{places}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="ex-icons.png" alt="Crow's foot entities with key, foreign key and not-null icons"></div>
+
+        <h3 style="margin-top:32px;">N-ary relationship (Chen)</h3>
+        <p>One diamond joined to any number of entities, with a cardinality per entity and optional total participation.</p>
+        <pre><code>\begin{ermodel}
+  \Entity[at={(0,0)},attributes=false]{sup}{Supplier}{*id}
+  \Entity[at={(6,0)},attributes=false]{prj}{Project}{*id}
+  \Entity[at={(3,-3.4)},attributes=false]{prt}{Part}{*id}
+  \NaryRelationship[total={prj}]{sp}{supplies}{sup/N, prj/M, prt/P}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="ex-nary.png" alt="Chen ternary relationship Supplier, Project, Part"></div>
+
       </div>
     </section>
 
