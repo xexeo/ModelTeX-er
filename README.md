@@ -1,18 +1,31 @@
-![er-magic logo](logo.png)
+![modeltex-er logo](logo.png)
 
-# er-magic - Entity-relationship diagrams with TikZ
+# modeltex-er - Entity-relationship diagrams with TikZ
 
-Chen, crow's foot and UML notations from one description. Part of the *-magic* family of diagram packages (bpmnx, uml-magic, base-magic, ...); it uses [base-magic](https://github.com/xexeo/base-magic) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
+Chen, crow's foot and UML notations from one description. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX-base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
 
 Status: First version (0.1.0).
 
-Web site: https://xexeo.github.io/er-magic/
+Web site: https://xexeo.github.io/ModelTeX-er/
 
 Every diagram has two languages: an **easy language** (short commands) and a **TikZ language** (styles and macros on which the easy one is built).
 
 ## Source
 
-Everything comes from `er-magic.dtx` (literate program). `er-magic.ins` is written by hand; `latex er-magic.ins` generates `er-magic.sty`, and `lualatex er-magic.dtx` typesets the manual.
+Everything comes from `modeltex-er.dtx` (literate program). `modeltex-er.ins` is written by hand; `latex modeltex-er.ins` generates `modeltex-er.sty`, and `lualatex modeltex-er.dtx` typesets the manual.
+
+## Roadmap to 1.0
+
+Version plan for this package (each step is a tagged release; the version number grows by 0.0.1 for fixes between steps):
+
+- **0.2**: icons: `\erkey`, `\erfk`, `\erattr`, `\ernull`, option `icons=true`
+- **0.3**: IDEF1X cardinalities (P, Z) and Chen total participation
+- **0.4**: n-ary and weak relationships, identifying relationships
+- **0.5**: subtype clusters and crow's foot variants
+- **0.6**: complete manual and examples
+- **0.7**: test matrix: pdfLaTeX, LuaLaTeX, MiKTeX
+- **0.9**: API freeze
+- **1.0**: stable release
 
 ## Declaration of AI use
 
