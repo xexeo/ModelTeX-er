@@ -219,7 +219,7 @@
   \else
     \ifnum\modeltexer@n>0 \ifx\modeltexer@e@show\modeltexer@true
       \def\modeltexer@body{}\modeltexer@mkbody
-      \edef\modeltexer@opts{er entity attrs\ifx\modeltexer@e@weak\modeltexer@weak\ifx\modeltexer@notation\modeltexer@t@idef,rounded corners=4pt\else,double,double distance=1.6pt\fi\fi\modeltexer@e@atopt}%
+      \edef\modeltexer@opts{er entity attrs\ifx\modeltexer@notation\modeltexer@t@idef,rectangle split parts=3,rectangle split part align={center,left,left}\fi\ifx\modeltexer@e@weak\modeltexer@weak\ifx\modeltexer@notation\modeltexer@t@idef,rounded corners=5pt\else,double,double distance=1.6pt\fi\fi\modeltexer@e@atopt}%
       \expandafter\modeltexer@attrnode\expandafter{\modeltexer@opts}{#2}{#3}%
     \else
       \modeltexer@mknode{\modeltexer@e@weak\modeltexer@e@atopt}{#2}{#3}%
@@ -231,7 +231,7 @@
 \def\modeltexer@mknode#1#2#3{\edef\modeltexer@do{\noexpand\node[#1] (#2) {\unexpanded{#3}};}\modeltexer@do}
 \def\modeltexer@attrnode#1#2#3{%
   \ifx\modeltexer@notation\modeltexer@t@idef
-    \node[#1] (#2) {\textbf{#3}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@bodyk\\[-1pt]\hline\\[-9pt]\modeltexer@body\end{tabular}};%
+    \node[#1] (#2) {\textbf{#3}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@bodyk\end{tabular}\nodepart{three}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
   \else
     \node[#1] (#2) {\textbf{#3}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
   \fi}
@@ -340,6 +340,16 @@
     \def\modeltexer@tmp{second}\ifx\modeltexer@r@total\modeltexer@tmp\modeltexer@totbtrue\fi
     \edef\modeltexer@tmp{#2}\ifx\modeltexer@r@total\modeltexer@tmp\modeltexer@totbtrue\fi
   \fi}
+\def\modeltexer@idefcard#1{%
+  \def\modeltexer@ic{}%
+  \def\modeltexer@in{#1}%
+  \def\modeltexer@t{1..N}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{P}\fi
+  \def\modeltexer@t{1..n}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{P}\fi
+  \def\modeltexer@t{1..*}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{P}\fi
+  \def\modeltexer@t{P}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{P}\fi
+  \def\modeltexer@t{0..1}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{Z}\fi
+  \def\modeltexer@t{Z}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{Z}\fi
+  \def\modeltexer@t{1}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{1}\fi}
 \newcommand\Relationship[6][]{%
   \begingroup
   \modeltexLabelReset\def\modeltexer@r@at{}\def\modeltexer@r@rest{}\def\modeltexer@r@ident{}\def\modeltexer@r@rt{}\def\modeltexer@r@total{}%
@@ -360,6 +370,10 @@
     \ifx\modeltexer@notation\modeltexer@t@idef
       \ifx\modeltexer@r@ident\modeltexer@true\def\modeltexer@dash{}\else\def\modeltexer@dash{,dashed}\fi
       \modeltexer@dolink{arrows={-{Circle[length=2mm,fill=black]}}\modeltexer@dash,\modeltexer@r@rest}{\modeltexer@xa}{\modeltexer@xb}{#6}%
+      \modeltexer@idefcard{#5}%
+      \ifx\modeltexer@ic\@empty\else
+        \edef\modeltexer@do{\noexpand\path (\modeltexer@xa) -- node[pos=.88,auto,font=\noexpand\scriptsize\noexpand\bfseries]{\modeltexer@ic} (\modeltexer@xb);}\modeltexer@do
+      \fi
     \else\ifx\modeltexer@notation\modeltexer@t@uml
       \modeltexer@dolink{-,\modeltexer@r@rest}{\modeltexer@xa}{\modeltexer@xb}{#6}%
       \modeltexer@cardtxt{#3}\let\modeltexer@ca\modeltexer@ct\modeltexer@cardtxt{#5}\let\modeltexer@cb\modeltexer@ct

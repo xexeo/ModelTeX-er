@@ -114,6 +114,19 @@
 \end{ermodel}</code></pre>
         <div class="fig"><img src="../ex-uml.png" alt="Exemplo de diagrama ER na notação UML"></div>
 
+        <h3 style="margin-top:32px;">Notação IDEF1X (entidades independentes e dependentes, identificador vs. não identificador)</h3>
+        <pre><code>\begin{ermodel}[notation=idef1x]
+  \Entity[at={(0,3.8)}]{cust}{Customer}{*customerId, name, email}
+  \Entity[at={(6.6,3.8)}]{ord}{Order}{*orderId, customerId (FK), orderDate, total}
+  \Entity[at={(6.6,0)},weak]{item}{OrderItem}{*orderId (FK), *itemNo, sku (FK), quantity, unitPrice}
+  \Entity[at={(0,0)}]{prod}{Product}{*sku, title, price}
+
+  \Relationship{cust}{1}{ord}{0..N}{places}
+  \Relationship[identifying,label pos=e]{ord}{1}{item}{1..N}{contains}
+  \Relationship{prod}{1}{item}{0..N}{appears in}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="../ex-idef1x.png" alt="Exemplo de diagrama ER na notação IDEF1X com entidades independentes e dependentes e relacionamentos identificador e não identificador"></div>
+
         <h3 style="margin-top:32px;">Generalização / especialização (triângulos ISA)</h3>
         <pre><code>\begin{ermodel}[notation=crow]
   \Entity[at={(4.6,5.6)}]{person}{Person}{*ssn, name, email}
