@@ -157,6 +157,15 @@
 \end{ermodel}</code></pre>
         <div class="fig"><img src="../ex-nary.png" alt="Relacionamento ternário de Chen entre Fornecedor, Projeto e Peça"></div>
 
+        <h3 style="margin-top:32px;">Preto e branco puro (<code>monochrome</code>)</h3>
+        <p>Saída estritamente em preto e branco (fundo branco, traços, texto e ícones de atributos em preto, sem nenhuma cor) via <code>[monochrome]</code>.</p>
+        <pre><code>\begin{ermodel}[notation=crow,icons=true,monochrome]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="../ex-monochrome.png" alt="Diagrama ER pé-de-galinha estritamente preto e branco com ícones"></div>
+
       </div>
     </section>
 

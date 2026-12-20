@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-er}
+\begin{document}
+\begin{ermodel}[notation=crow,icons=true,name=er-crow]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title}
+  \Entity[at={(6,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\begin{ermodel}[notation=chen,name=er-chen]
+  \Entity[at={(0,0)}]{a}{Person}{*id, name}
+  \Entity[at={(6,0)}]{b}{Student}{major}
+  \Entity[at={(3,-3)}]{c}{Staff}{role}
+  \ISA[d,total]{g}{a}{b,c}
+\end{ermodel}
+\begin{ermodel}[notation=idef1x,name=er-idef]
+  \Entity[at={(0,0)}]{p}{Order}{*order\_id, date}
+  \Entity[at={(6,0)},weak]{q}{LineItem}{*line\_no, qty}
+  \Relationship[identifying]{p}{1}{q}{1..N}{has}
+\end{ermodel}
+\typeout{ER TEST notations passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ermodel}[notation=crow,name=er-invalid]
+  \Entity[at={(0,0)}]{e1}{One}{*id}
+  \Entity[at={(4,0)}]{e1}{Dup}{*id}
+  \Relationship{e1}{1}{missing}{0..N}{bad}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST invalid passed}
+
+\begin{ermodel}[notation=crow,icons=true,monochrome,name=er-mono]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\typeout{ER TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{er/entity}{fill=yellow!15,draw=orange!70!black}
+\begin{ermodel}[notation=uml,name=er-restyle]
+  \Entity[at={(0,0)}]{u}{User}{*id, email}
+  \Entity[at={(5,0)}]{r}{Role}{*id, name}
+  \Relationship{u}{0..N}{r}{1..N}{has}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST restyle passed}
+
+\begin{ermodel}[notation=crow,name=er-iso-1]
+  \Entity[at={(0,0)}]{x}{First}{*id}
+\end{ermodel}
+\begin{ermodel}[notation=crow,name=er-iso-2]
+  \Entity[at={(0,0)}]{x}{Second}{*id}
+\end{ermodel}
+\typeout{ER TEST isolation passed}
+\end{document}

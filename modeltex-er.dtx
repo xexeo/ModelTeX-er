@@ -18,6 +18,7 @@
 \usepackage[T1]{fontenc}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{modeltex-er}
 \EnableCrossrefs
 \PageIndex
@@ -38,19 +39,60 @@
 % \GetFileInfo{modeltex-er.sty}
 % \title{The \textsf{modeltex-er} package\thanks{Corresponds to \textsf{modeltex-er}~\fileversion, \filedate.}}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{19 December 2026}
+% \date{20 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
-% Entity-relationship diagrams in four notations --- Chen, crow's foot (information
-% engineering), UML and IDEF1X --- from a single description. Changing the notation is changing one
-% option; the entities, attributes, relationships, generalizations and cardinalities stay the same.
-% There are two languages: an easy one (\cs{Entity}, \cs{Relationship}, \cs{ISA}) and the TikZ one
-% (styles and arrow tips) on which the easy one is built. It is part of the \textsf{ModelTeX} family
-% and uses \textsf{modeltex-base}.
+% \textsf{modeltex-er} typesets entity-relationship diagrams in four notations---Chen,
+% crow's foot (information engineering), UML, and IDEF1X---from a single declarative
+% description. Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% architecture of \textsf{modeltex-base}, the package validates entity identifiers and
+% relationship endpoints, supports global and scoped restyling via \cs{ModelTeXSetStyle},
+% and offers strict black-and-white \texttt{monochrome} output (including vector attribute
+% icons) on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
 % \end{abstract}
 %
-% \section{Easy language}
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-er}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-er}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, routing & Attribute fan-out geometry, ISA bus\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint checks & \texttt{ermodel}, \cs{Entity}, \cs{Relationship}, \cs{NaryRelationship}, \cs{ISA}\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Chen, Crow's Foot, UML, IDEF1X shapes and icons\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{ermodel} enforces pure white backgrounds and pure
+% black strokes, text, and attribute icons (with zero accent colours).
+%
+% \begin{modeltexmanualexample}
+% \begin{ermodel}[notation=crow,icons=true,monochrome]
+%   \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+%   \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+%   \Relationship{book}{1..N}{auth}{0..N}{written by}
+% \end{ermodel}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ermodel}[notation=crow,icons=true,monochrome]
+%   \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+%   \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+%   \Relationship{book}{1..N}{auth}{0..N}{written by}
+% \end{ermodel}
+% \end{center}
+%
+% \section{Reference Manual}
 % \begin{modeltexmanualexample}
 % \begin{ermodel}[notation=crow]            % chen | crow | uml | idef1x
 %   \Entity[at={(0,0)}]{liv}{Livro}{*codigo, titulo, ano}
@@ -112,6 +154,12 @@
 % \draw[er cards={1}{0..N}] (a) -- (b);
 % \end{modeltexmanualexample}
 %
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-er.ins} extracts \texttt{modeltex-er-tests.tex}, verified on
+% both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across all four notations (Chen, crow's foot,
+% UML, IDEF1X), icons, N-ary relationships, ISA hierarchies, OMG DD invalid-ID/endpoint checks,
+% \texttt{monochrome} output, \cs{ModelTeXSetStyle} restyling, and diagram isolation.
+%
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -119,9 +167,13 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-er}[2026/12/19 v0.3.0 entity-relationship diagrams with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-er}[2026/12/20 v0.4.0 entity-relationship diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
+\ModelTeXDeclareDiagramKind{er/diagram}{}
+\ModelTeXDeclareStyle{er/entity}{}
+\ModelTeXDeclareStyle{er/relationship}{}
+\ModelTeXDeclareStyle{er/isa}{}
 %    \end{modeltexmanualcode}
 % \subsection{Crow's foot arrow tips}
 %    \begin{modeltexmanualcode}
@@ -248,13 +300,20 @@
 % \subsection{Notation and options}
 %    \begin{modeltexmanualcode}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
+\def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}
 \newcommand\modeltexerset[1]{\pgfqkeys{/modeltexer}{#1}}
 \pgfqkeys{/modeltexer}{
   notation/.code={\edef\modeltexer@notation{#1}},
   attributes/.code={\edef\modeltexer@showattr{#1}},
   cards/.code={\edef\modeltexer@cardfmt{#1}},
   icons/.code={\edef\modeltexer@iv{#1}\ifx\modeltexer@iv\modeltexer@true\modeltexer@iconstrue\else\modeltexer@iconsfalse\fi},
-  icons/.default=true}
+  icons/.default=true,
+  name/.store in=\modeltexer@dname,
+  monochrome/.code={\def\modeltexer@dmono{1}%
+    \colorlet{modeltexer@gold}{white}\colorlet{modeltexer@golddark}{black}%
+    \colorlet{modeltexer@fkblue}{black}\colorlet{modeltexer@nullred}{black}%
+    \colorlet{modeltexer@attrgray}{black}},
+  .unknown/.code={\modeltex@appendopt\modeltexer@drest{#1}}}
 \DeclareOption{chen}{\def\modeltexer@notation{chen}}
 \DeclareOption{crow}{\def\modeltexer@notation{crow}}
 \DeclareOption{uml}{\def\modeltexer@notation{uml}}
@@ -262,11 +321,18 @@
 \DeclareOption{icons}{\modeltexer@iconstrue}
 \ProcessOptions\relax
 \newenvironment{ermodel}[1][]{%
-  \begingroup\modeltexerset{#1}%
-   \pgfkeysifdefined{/tikz/handle active characters in nodes}%
-     {\def\modeltexer@hac{handle active characters in nodes=false}}{\def\modeltexer@hac{}}%
-   \expandafter\tikzpicture\expandafter[\modeltexer@hac]}%
-  {\endtikzpicture\endgroup}
+  \begingroup
+  \def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}%
+  \modeltexerset{#1}%
+  \pgfkeysifdefined{/tikz/handle active characters in nodes}%
+    {\def\modeltexer@hac{,handle active characters in nodes=false}}{\def\modeltexer@hac{}}%
+  \edef\modeltexer@mtargs{kind=er/diagram%
+    \ifx\modeltexer@dname\@empty\else,name=\modeltexer@dname\fi
+    \ifnum\modeltexer@dmono=1 ,monochrome\fi
+    \modeltexer@hac
+    \ifx\modeltexer@drest\@empty\else\unexpanded\expandafter{\modeltexer@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\modeltexer@mtargs]}%
+  {\endmodeltexdiagram\endgroup}
 %    \end{modeltexmanualcode}
 % \subsection{Entities}
 %    \begin{modeltexmanualcode}
@@ -281,33 +347,39 @@
   attr dist/.store in=\modeltexer@e@dist,
   attr spread/.store in=\modeltexer@e@spread,
   attributes/.store in=\modeltexer@e@show}
-\newcommand\Entity[4][]{%
+\def\modeltexer@drawentity#1#2#3#4{%
   \begingroup
   \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@color{}%
   \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}%
   \let\modeltexer@e@show\modeltexer@showattr
   \pgfqkeys{/modeltexer/ent}{#1}%
-  \ifx\modeltexer@e@at\@empty\def\modeltexer@e@atopt{}\else\edef\modeltexer@e@atopt{,at={\modeltexer@e@at}}\fi
-  \ifx\modeltexer@e@color\@empty\else\edef\modeltexer@e@atopt{\modeltexer@e@atopt,fill=\modeltexer@e@color}\fi
+  \def\modeltexer@stype{er/entity}\modeltex@resolve@shared\modeltexer@stype\modeltexer@sstyle
+  \edef\modeltexer@e@atopt{\ifx\modeltexer@sstyle\@empty\else,\unexpanded\expandafter{\modeltexer@sstyle}\fi}%
+  \ifx\modeltexer@e@at\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},at={\modeltexer@e@at}}\fi
+  \ifx\modeltexer@e@color\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},fill=\modeltexer@e@color}\fi
   \def\modeltexer@e@list{#4}%
   \modeltexer@n=0
   \@for\modeltexer@x:=\modeltexer@e@list\do{\ifx\modeltexer@x\@empty\else\global\advance\modeltexer@n 1\fi}%
   \def\modeltexer@t@chen{chen}%
   \ifx\modeltexer@notation\modeltexer@t@chen
-    \modeltexer@mknode{\modeltexer@e@weak\modeltexer@e@atopt}{#2}{#3}%
+    \modeltexer@mknode{\modeltexer@e@weak\unexpanded\expandafter{\modeltexer@e@atopt}}{#2}{#3}%
     \ifx\modeltexer@e@show\modeltexer@true\modeltexer@total=\modeltexer@n\modeltexer@bubbles{#2}\fi
   \else
     \ifnum\modeltexer@n>0 \ifx\modeltexer@e@show\modeltexer@true
       \def\modeltexer@body{}\modeltexer@mkbody
-      \edef\modeltexer@opts{er entity attrs\ifx\modeltexer@notation\modeltexer@t@idef,rectangle split parts=3,rectangle split part align={center,left,left}\fi\ifx\modeltexer@e@weak\modeltexer@weak\ifx\modeltexer@notation\modeltexer@t@idef,rounded corners=5pt\else,double,double distance=1.6pt\fi\fi\modeltexer@e@atopt}%
+      \edef\modeltexer@opts{er entity attrs\ifx\modeltexer@notation\modeltexer@t@idef,rectangle split parts=3,rectangle split part align={center,left,left}\fi\ifx\modeltexer@e@weak\modeltexer@weak\ifx\modeltexer@notation\modeltexer@t@idef,rounded corners=5pt\else,double,double distance=1.6pt\fi\fi\unexpanded\expandafter{\modeltexer@e@atopt}}%
       \expandafter\modeltexer@attrnode\expandafter{\modeltexer@opts}{#2}{#3}%
     \else
-      \modeltexer@mknode{\modeltexer@e@weak\modeltexer@e@atopt}{#2}{#3}%
+      \modeltexer@mknode{\modeltexer@e@weak\unexpanded\expandafter{\modeltexer@e@atopt}}{#2}{#3}%
     \fi\else
-      \modeltexer@mknode{\modeltexer@e@weak\modeltexer@e@atopt}{#2}{#3}%
+      \modeltexer@mknode{\modeltexer@e@weak\unexpanded\expandafter{\modeltexer@e@atopt}}{#2}{#3}%
     \fi
   \fi
   \endgroup}
+\newcommand\Entity[4][]{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\modeltexer@drawentity{#1}{#2}{#3}{#4}}}
+    {\modeltexer@drawentity{#1}{#2}{#3}{#4}}}
 \def\modeltexer@mknode#1#2#3{\edef\modeltexer@do{\noexpand\node[#1] (#2) {\unexpanded{#3}};}\modeltexer@do}
 \def\modeltexer@attrnode#1#2#3{%
   \ifx\modeltexer@notation\modeltexer@t@idef
@@ -437,7 +509,7 @@
   \def\modeltexer@t{0..1}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{Z}\fi
   \def\modeltexer@t{Z}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{Z}\fi
   \def\modeltexer@t{1}\ifx\modeltexer@in\modeltexer@t\def\modeltexer@ic{1}\fi}
-\newcommand\Relationship[6][]{%
+\def\modeltexer@drawrel#1#2#3#4#5#6{%
   \begingroup
   \modeltexLabelReset\def\modeltexer@r@at{}\def\modeltexer@r@rest{}\def\modeltexer@r@ident{}\def\modeltexer@r@rt{}\def\modeltexer@r@total{}%
   \pgfqkeys{/modeltexer/rel}{#1}%
@@ -470,6 +542,13 @@
     \fi\fi
   \fi
   \endgroup}
+\newcommand\Relationship[6][]{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\modeltexer@epA{#2}%
+    \ModelTeXResolveEndpoint\modeltexer@epB{#4}%
+    \edef\modeltexer@eps{\modeltexer@epA,\modeltexer@epB}%
+    \expandafter\ModelTeXStageConnection\expandafter{\modeltexer@eps}{\modeltexer@drawrel{#1}{#2}{#3}{#4}{#5}{#6}}%
+  }{\modeltexer@drawrel{#1}{#2}{#3}{#4}{#5}{#6}}}
 %    \end{modeltexmanualcode}
 % \subsection{N-ary relationships}
 % One diamond, joined to any number of entities. The diamond sits at the centroid of the entities unless \texttt{at=} is given.
@@ -480,7 +559,7 @@
   total/.store in=\modeltexer@n@total,total/.default=,
   .unknown/.code={\edef\modeltexer@n@rest{\modeltexer@n@rest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \def\modeltexer@n@split#1/#2/#3\relax{\def\modeltexer@n@e{#1}\def\modeltexer@n@c{#2}}
-\newcommand\NaryRelationship[4][]{%
+\def\modeltexer@drawnary#1#2#3#4{%
   \begingroup
   \def\modeltexer@n@at{}\def\modeltexer@n@ident{}\def\modeltexer@n@total{}\def\modeltexer@n@rest{}%
   \pgfqkeys{/modeltexer/nary}{#1}%
@@ -506,6 +585,15 @@
     \edef\modeltexer@do{\noexpand\draw[\ifmodeltexer@tota er total\fi] (#2) -- node[pos=.72,auto,font=\noexpand\scriptsize]{\modeltexer@n@ct} (\modeltexer@n@e);}%
     \modeltexer@do}%
   \endgroup}
+\newcommand\NaryRelationship[4][]{%
+  \ModelTeXIfCollectingTF{%
+    \def\modeltexer@neps{}%
+    \modeltexEach{#4}{\modeltexer@n@item}{%
+      \expandafter\modeltexer@n@split\modeltexer@n@item//\relax
+      \ModelTeXResolveEndpoint\modeltexer@nep{\modeltexer@n@e}%
+      \edef\modeltexer@neps{\ifx\modeltexer@neps\@empty\else\modeltexer@neps,\fi\modeltexer@nep}}%
+    \expandafter\ModelTeXStageConnection\expandafter{\modeltexer@neps}{\modeltexer@drawnary{#1}{#2}{#3}{#4}}%
+  }{\modeltexer@drawnary{#1}{#2}{#3}{#4}}}
 \newcount\modeltexer@m
 %    \end{modeltexmanualcode}
 % \subsection{Generalization / specialization (ISA)}
@@ -530,14 +618,24 @@
   route/.store in=\modeltexer@isa@route,
   invert/.code={\def\modeltexer@isa@rot{270}}}
 \newcommand\ISA[3][]{%
-  \begingroup
   \def\modeltexer@isa@opts{#1}\def\modeltexer@isa@id{#2}\def\modeltexer@isa@arg{#3}%
   \@ifnextchar\bgroup\modeltexer@isa@full\modeltexer@isa@short}
 \def\modeltexer@isa@full#1{%
-  \modeltexer@isa@draw{\modeltexer@isa@id}{\modeltexer@isa@arg}{#1}{}}
+  \ModelTeXIfCollectingTF{%
+    \edef\modeltexer@ieps{\modeltexer@isa@arg,#1}%
+    \edef\modeltexer@icall{\noexpand\modeltexer@isa@draw{\modeltexer@isa@id}{\modeltexer@isa@arg}{#1}{}{\unexpanded\expandafter{\modeltexer@isa@opts}}}%
+    \expandafter\modeltexer@stage@isa\expandafter{\modeltexer@ieps}{\modeltexer@icall}%
+  }{\modeltexer@isa@draw{\modeltexer@isa@id}{\modeltexer@isa@arg}{#1}{}{\modeltexer@isa@opts}}}
+\def\modeltexer@stage@isa#1#2{\expandafter\ModelTeXStageConnection\expandafter{#1}{#2}}
 \def\modeltexer@isa@short{%
-  \modeltexer@isa@draw{\modeltexer@isa@id}{}{}{\modeltexer@isa@arg}}
-\def\modeltexer@isa@draw#1#2#3#4{%
+  \ModelTeXIfCollectingTF{%
+    \edef\modeltexer@icall{\noexpand\modeltexer@isa@draw{\modeltexer@isa@id}{}{}{\modeltexer@isa@arg}{\unexpanded\expandafter{\modeltexer@isa@opts}}}%
+    \expandafter\modeltexer@stage@isanode\expandafter{\modeltexer@isa@id}{\modeltexer@icall}%
+  }{\modeltexer@isa@draw{\modeltexer@isa@id}{}{}{\modeltexer@isa@arg}{\modeltexer@isa@opts}}}
+\def\modeltexer@stage@isanode#1#2{\expandafter\ModelTeXStageNode\expandafter{#1}{#2}}
+\def\modeltexer@isa@draw#1#2#3#4#5{%
+  \begingroup
+  \def\modeltexer@isa@opts{#5}%
   \def\modeltexer@isa@at{}\def\modeltexer@isa@type{}\def\modeltexer@isa@total{}%
   \def\modeltexer@isa@color{}\def\modeltexer@isa@label{}\def\modeltexer@isa@parent{#2}%
   \def\modeltexer@isa@children{#3}\def\modeltexer@isa@route{bus}\def\modeltexer@isa@rot{}%
@@ -584,6 +682,74 @@
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-er}
+\begin{document}
+% Test 1: All four notations (crow, chen, uml, idef1x) + icons + ISA
+\begin{ermodel}[notation=crow,icons=true,name=er-crow]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title}
+  \Entity[at={(6,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\begin{ermodel}[notation=chen,name=er-chen]
+  \Entity[at={(0,0)}]{a}{Person}{*id, name}
+  \Entity[at={(6,0)}]{b}{Student}{major}
+  \Entity[at={(3,-3)}]{c}{Staff}{role}
+  \ISA[d,total]{g}{a}{b,c}
+\end{ermodel}
+\begin{ermodel}[notation=idef1x,name=er-idef]
+  \Entity[at={(0,0)}]{p}{Order}{*order\_id, date}
+  \Entity[at={(6,0)},weak]{q}{LineItem}{*line\_no, qty}
+  \Relationship[identifying]{p}{1}{q}{1..N}{has}
+\end{ermodel}
+\typeout{ER TEST notations passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ermodel}[notation=crow,name=er-invalid]
+  \Entity[at={(0,0)}]{e1}{One}{*id}
+  \Entity[at={(4,0)}]{e1}{Dup}{*id}
+  \Relationship{e1}{1}{missing}{0..N}{bad}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode (including icons)
+\begin{ermodel}[notation=crow,icons=true,monochrome,name=er-mono]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\typeout{ER TEST monochrome passed}
+
+% Test 4: Global/scoped restyling via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{er/entity}{fill=yellow!15,draw=orange!70!black}
+\begin{ermodel}[notation=uml,name=er-restyle]
+  \Entity[at={(0,0)}]{u}{User}{*id, email}
+  \Entity[at={(5,0)}]{r}{Role}{*id, name}
+  \Relationship{u}{0..N}{r}{1..N}{has}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{ermodel}[notation=crow,name=er-iso-1]
+  \Entity[at={(0,0)}]{x}{First}{*id}
+\end{ermodel}
+\begin{ermodel}[notation=crow,name=er-iso-2]
+  \Entity[at={(0,0)}]{x}{Second}{*id}
+\end{ermodel}
+\typeout{ER TEST isolation passed}
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput

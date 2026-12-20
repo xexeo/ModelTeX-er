@@ -157,6 +157,15 @@
 \end{ermodel}</code></pre>
         <div class="fig"><img src="ex-nary.png" alt="Chen ternary relationship Supplier, Project, Part"></div>
 
+        <h3 style="margin-top:32px;">Pure black-and-white (<code>monochrome</code>)</h3>
+        <p>Strict black-and-white output (white fills, black strokes, text, and attribute icons, zero accent colours) via <code>[monochrome]</code>.</p>
+        <pre><code>\begin{ermodel}[notation=crow,icons=true,monochrome]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="ex-monochrome.png" alt="Pure black-and-white Crow's Foot ER diagram with monochrome icons"></div>
+
       </div>
     </section>
 
