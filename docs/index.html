@@ -48,10 +48,12 @@
         <h1>Entity-relationship diagrams for LaTeX, drawn with TikZ</h1>
         <p class="lead">Write entities, attributes, relationships, generalizations and cardinalities once, then switch seamlessly between Chen, crow's foot (Information Engineering), UML and IDEF1X notations with a single option.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-er" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-er">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
+
       </div>
     </section>
 
@@ -187,6 +189,19 @@ lualatex modeltex-er.dtx</code></pre>
       </div>
     </section>
 
+      <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Declare entities and attributes, then give each end of a relationship a cardinality. <a href="manual.pdf">See the manual for all options.</a></p>
+        <pre><code>\usepackage{modeltex-er}
+
+\begin{ermodel}[notation=crow,icons=true,monochrome]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}</code></pre>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>

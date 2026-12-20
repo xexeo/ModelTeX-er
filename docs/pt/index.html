@@ -48,10 +48,12 @@
         <h1>Diagramas entidade-relacionamento para LaTeX, desenhados com TikZ</h1>
         <p class="lead">Escreva entidades, atributos, relacionamentos, generalizações e cardinalidades uma única vez e alterne entre as notações Chen, pé-de-galinha (crow's foot), UML e IDEF1X mudando apenas uma opção.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="../manual.pdf">Manual (PDF)</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-er" rel="noopener" target="_blank">Código no GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">Catálogo ModelTeX ↗</a>
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-er">GitHub</a>
+          <a class="btn btn-secondary" href="../manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Referência rápida</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
         </div>
+
       </div>
     </section>
 
@@ -187,6 +189,19 @@ lualatex modeltex-er.dtx</code></pre>
       </div>
     </section>
 
+      <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Referência rápida</h2>
+        <p>Declare entidades e atributos e informe a cardinalidade em cada extremidade do relacionamento. <a href="../manual.pdf">Consulte o manual para ver todas as opções.</a></p>
+        <pre><code>\usepackage{modeltex-er}
+
+\begin{ermodel}[notation=crow,icons=true,monochrome]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}</code></pre>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
