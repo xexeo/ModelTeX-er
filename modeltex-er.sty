@@ -7,40 +7,45 @@
 %% modeltex-er.dtx  (with options: `package')
 %% 
 %% modeltex-er -- entity-relationship diagrams (Chen, crow's foot, UML, IDEF1X) with TikZ
-%% Copyright (C) 2026 Geraldo Xexéo
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
 %% Distributed under the LaTeX Project Public License, version 1.3c or later.
 %% GENERATED FILE: do not edit; change modeltex-er.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-er}[2026/12/20 v0.4.0 entity-relationship diagrams with TikZ]
+\ProvidesPackage{modeltex-er}[2026/12/22 v0.5.0 entity-relationship diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
 \ModelTeXDeclareDiagramKind{er/diagram}{}
 \ModelTeXDeclareStyle{er/entity}{}
 \ModelTeXDeclareStyle{er/relationship}{}
 \ModelTeXDeclareStyle{er/isa}{}
-\pgfdeclarearrow{name=ERbar,defaults={length=2.4mm,width=3.6mm},
+\pgfdeclarearrow{name=ERbar,defaults={length=1.72mm,width=2.6mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathmoveto{\pgfpoint{-.5\pgfarrowlength}{.5\pgfarrowwidth}}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathmoveto{\pgfpoint{-.5\pgfarrowlength}{.5\pgfarrowwidth}}%
     \pgfpathlineto{\pgfpoint{-.5\pgfarrowlength}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
-\pgfdeclarearrow{name=ERmany,defaults={length=3.6mm,width=3.6mm},
+\pgfdeclarearrow{name=ERmany,defaults={length=2.6mm,width=2.6mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
     \pgfpathlineto{\pgfpoint{0pt}{.5\pgfarrowwidth}}%
     \pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
     \pgfpathlineto{\pgfpoint{0pt}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
-\pgfdeclarearrow{name=ERzero,defaults={length=2.8mm,width=2.8mm},
+\pgfdeclarearrow{name=ERzero,defaults={length=2mm,width=2mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{-\pgfarrowlength}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
     \pgfsetfillcolor{white}\pgfusepathqfillstroke}}
-\expandafter\def\csname modeltexer@t@1\endcsname{ERbar[]ERbar[]}
-\expandafter\def\csname modeltexer@t@01\endcsname{ERzero[]ERbar[]}
-\expandafter\def\csname modeltexer@t@N\endcsname{ERmany[]}
-\expandafter\def\csname modeltexer@t@1N\endcsname{ERmany[]ERbar[]}
-\expandafter\def\csname modeltexer@t@0N\endcsname{ERmany[]ERzero[]}
+\expandafter\def\csname modeltexer@t@1\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@01\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}
+\expandafter\def\csname modeltexer@t@N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@1N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@0N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}
+\expandafter\def\csname modeltexer@te@1\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@01\endcsname{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@1N\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@0N\endcsname{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
 \expandafter\def\csname modeltexer@mm@1\endcsname{(1,1)}
 \expandafter\def\csname modeltexer@mm@01\endcsname{(0,1)}
 \expandafter\def\csname modeltexer@mm@N\endcsname{(0,N)}
@@ -61,10 +66,11 @@
   \modeltexer@cardkey{#1}%
   \@ifundefined{modeltexer@t@\modeltexer@a}%
     {\def\modeltexer@a{N}\PackageWarning{modeltex-er}{Unknown cardinality `#1'}}{}%
-  \expandafter\let\expandafter\modeltexer@spec\csname modeltexer@t@\modeltexer@a\endcsname}
+  \expandafter\let\expandafter\modeltexer@spec\csname modeltexer@t@\modeltexer@a\endcsname
+  \expandafter\let\expandafter\modeltexer@spece\csname modeltexer@te@\modeltexer@a\endcsname}
 \def\modeltexer@cards#1#2{%
   \modeltexer@tip{#1}\let\modeltexer@sa\modeltexer@spec
-  \modeltexer@tip{#2}\let\modeltexer@sb\modeltexer@spec
+  \modeltexer@tip{#2}\let\modeltexer@sb\modeltexer@spece
   \edef\modeltexer@do{\noexpand\tikzset{arrows={\modeltexer@sa-\modeltexer@sb}}}\modeltexer@do}
 \tikzset{er cards/.code 2 args={\modeltexer@cards{#1}{#2}}}
 \tikzset{
@@ -127,6 +133,8 @@
     \ifmodeltexer@inn\noexpand\,\noexpand\ernull\fi}}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
 \def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}
+\def\modeltexertipsize{2mm}\def\modeltexertipbar{1.72mm}\def\modeltexertipmany{2.6mm}
+\def\modeltexer@settip#1{\edef\modeltexertipsize{#1}\edef\modeltexertipbar{\the\dimexpr#1*86/100\relax}\edef\modeltexertipmany{\the\dimexpr#1*13/10\relax}}
 \newcommand\modeltexerset[1]{\pgfqkeys{/modeltexer}{#1}}
 \pgfqkeys{/modeltexer}{
   notation/.code={\edef\modeltexer@notation{#1}},
@@ -135,6 +143,7 @@
   icons/.code={\edef\modeltexer@iv{#1}\ifx\modeltexer@iv\modeltexer@true\modeltexer@iconstrue\else\modeltexer@iconsfalse\fi},
   icons/.default=true,
   name/.store in=\modeltexer@dname,
+  tip size/.code={\modeltexer@settip{#1}},
   monochrome/.code={\def\modeltexer@dmono{1}%
     \colorlet{modeltexer@gold}{white}\colorlet{modeltexer@golddark}{black}%
     \colorlet{modeltexer@fkblue}{black}\colorlet{modeltexer@nullred}{black}%
@@ -161,8 +170,10 @@
   {\endmodeltexdiagram\endgroup}
 \newcount\modeltexer@n
 \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@show{}
-\def\modeltexer@e@color{}\def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}
+\def\modeltexer@e@color{}\def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}\def\modeltexer@e@extra{}
 \pgfqkeys{/modeltexer/ent}{
+  associative/.code={\def\modeltexer@e@extra{rounded corners=8pt}},
+  style/.store in=\modeltexer@e@extra,
   color/.store in=\modeltexer@e@color,
   at/.store in=\modeltexer@e@at,
   weak/.code={\def\modeltexer@e@weak{er weak entity}},
@@ -173,11 +184,12 @@
 \def\modeltexer@drawentity#1#2#3#4{%
   \begingroup
   \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@color{}%
-  \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}%
+  \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}\def\modeltexer@e@extra{}%
   \let\modeltexer@e@show\modeltexer@showattr
   \pgfqkeys{/modeltexer/ent}{#1}%
   \def\modeltexer@stype{er/entity}\modeltex@resolve@shared\modeltexer@stype\modeltexer@sstyle
   \edef\modeltexer@e@atopt{\ifx\modeltexer@sstyle\@empty\else,\unexpanded\expandafter{\modeltexer@sstyle}\fi}%
+  \ifx\modeltexer@e@extra\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},\unexpanded\expandafter{\modeltexer@e@extra}}\fi
   \ifx\modeltexer@e@at\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},at={\modeltexer@e@at}}\fi
   \ifx\modeltexer@e@color\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},fill=\modeltexer@e@color}\fi
   \def\modeltexer@e@list{#4}%
@@ -299,6 +311,9 @@
 \pgfqkeys{/modeltexer/rel}{at/.store in=\modeltexer@r@at,
   route/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt route=#1,}},
   bend/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt bend=#1,}},
+  waypoints/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt waypoints={#1},}},
+  detour/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt detour=#1,}},
+  turn/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt turn=#1,}},
   identifying/.store in=\modeltexer@r@ident,
   identifying/.default=true,
   total/.store in=\modeltexer@r@total,

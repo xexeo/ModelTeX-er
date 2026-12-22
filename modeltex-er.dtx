@@ -105,13 +105,13 @@
 % \texttt{+} marks a multivalued attribute (double ellipse in Chen, \texttt{[*]} in UML),
 % and \texttt{\textasciitilde} marks a derived attribute (dashed ellipse in Chen, leading \texttt{/} in box notations).
 % Options: \texttt{at}, \texttt{weak}, \texttt{color}, \texttt{attr dir} (\texttt{up}, \texttt{down}, \texttt{left}, \texttt{right}),
-% \texttt{attr dist} (default \texttt{2.3}), \texttt{attr spread} (default \texttt{45}), \texttt{attributes=false}.
+% \texttt{associative} (rounded corners, for an associative entity), \texttt{style=}\meta{TikZ keys} (extra node keys), \texttt{attr dist} (default \texttt{2.3}), \texttt{attr spread} (default \texttt{45}), \texttt{attributes=false}.
 %
 % \DescribeMacro{\Relationship}\cs{Relationship}\oarg{opts}\marg{a}\marg{card a}\marg{b}\marg{card b}\marg{name}
 % joins two entities. Cardinalities: \texttt{1}, \texttt{0..1}, \texttt{N}, \texttt{1..N}, \texttt{0..N} (\texttt{*} and
 % \texttt{M} are the same as \texttt{N}). Options: \texttt{identifying} (double diamond in Chen, solid line in IDEF1X),
 % \texttt{total} (\texttt{both}, \texttt{a}, \texttt{b}, \texttt{left}, \texttt{right}, or an entity \meta{id}; double line in Chen),
-% \texttt{at} (places the diamond in Chen's notation), \texttt{route}, \texttt{bend}, and the four label keys of \textsf{modeltex-base}.
+% \texttt{at} (places the diamond in Chen's notation), \texttt{route}, \texttt{bend}, \texttt{waypoints=\{(x,y),\dots\}} (the line goes through the listed points, in diagram coordinates, giving orthogonal routes), \texttt{dashed} (a non-identifying relationship), and the four label keys of \textsf{modeltex-base}.
 % In Chen's notation the relationship is a diamond between the entities; the other notations
 % draw the line directly, with the name on it.
 %
@@ -120,6 +120,21 @@
 % (\texttt{d} for disjoint, \texttt{o} for overlapping, or \texttt{ISA}). Options: \texttt{at},
 % \texttt{d}/\texttt{disjoint}, \texttt{o}/\texttt{overlapping}, \texttt{type=d\textbar o}, \texttt{total},
 % \texttt{partial}, \texttt{color}, \texttt{label}, \texttt{route=bus\textbar straight}, \texttt{invert}.
+%
+% \subsection{Routes, anchors, tip size and associative entities}
+% Orthogonal routes belong to \textsf{modeltex-base}: every \cs{Relationship} accepts \texttt{route=} (\texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}, the U routes and the directional spellings such as \texttt{urd}), \texttt{waypoints=}, \texttt{detour=} and \texttt{turn=}, and the endpoints accept anchors by angle (\texttt{a.225}) and by fraction of a side (\texttt{north@1/3}); see the section \emph{Routes and Anchors} of the base manual (version 0.7.0 or later). A dashed (non-identifying) relationship is written \texttt{dashed}; the tips stay solid.
+% \begin{modeltexmanualexample}
+% \begin{ermodel}[notation=crow,tip size=1.7mm]
+%   \Entity[at={(0,0)}]{cn}{country}{}
+%   \Entity[at={(4,0)}]{ct}{city}{}
+%   \Entity[at={(4,-3)}]{ad}{address}{}
+%   \Entity[at={(0,-3)},associative]{ca}{city\_address}{}
+%   \Relationship[dashed]{cn.east}{1}{ct.west}{0..N}{}
+%   \Relationship[dashed,route=vh]{ct.south@1/3}{1}{ad.north@1/3}{0..N}{}
+%   \Relationship[route=hvh]{ca.east}{0..N}{ad.west}{1}{}
+% \end{ermodel}
+% \end{modeltexmanualexample}
+% \texttt{tip size=}\meta{length} (default \texttt{2mm}, about a quarter of the side of a one-line entity) is the diameter of the zero circle; the foot and the bar keep their proportion. The entity key \texttt{associative} draws rounded corners, and \texttt{style=}\meta{keys} adds any node keys. The tips never inherit the dash of the line.
 %
 % \subsection{Icons}
 % With \texttt{icons=true} (an option of the package or of the environment, \texttt{\textbackslash begin\{ermodel\}[icons=true]}) every attribute carries a small vector icon.
@@ -167,7 +182,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-er}[2026/12/20 v0.4.0 entity-relationship diagrams with TikZ]
+\ProvidesPackage{modeltex-er}[2026/12/22 v0.5.0 entity-relationship diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
 \ModelTeXDeclareDiagramKind{er/diagram}{}
@@ -176,32 +191,41 @@
 \ModelTeXDeclareStyle{er/isa}{}
 %    \end{modeltexmanualcode}
 % \subsection{Crow's foot arrow tips}
+% Size: the key \texttt{tip size} (default \texttt{2mm}, about a quarter of the side of a one-line entity) is the diameter of the zero circle; the foot and the bar are 1.3 and 0.86 times as long, so the three always keep their proportion. Example: \texttt{\textbackslash begin\{ermodel\}[tip size=1.6mm]}.
+% The tips always draw solid, with \cs{pgfsetdash} reset in their drawing code, so a dashed (non-identifying) relationship keeps solid circles, bars and feet.
 %    \begin{modeltexmanualcode}
-\pgfdeclarearrow{name=ERbar,defaults={length=2.4mm,width=3.6mm},
+\pgfdeclarearrow{name=ERbar,defaults={length=1.72mm,width=2.6mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathmoveto{\pgfpoint{-.5\pgfarrowlength}{.5\pgfarrowwidth}}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathmoveto{\pgfpoint{-.5\pgfarrowlength}{.5\pgfarrowwidth}}%
     \pgfpathlineto{\pgfpoint{-.5\pgfarrowlength}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
-\pgfdeclarearrow{name=ERmany,defaults={length=3.6mm,width=3.6mm},
+\pgfdeclarearrow{name=ERmany,defaults={length=2.6mm,width=2.6mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{0pt}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
     \pgfpathlineto{\pgfpoint{0pt}{.5\pgfarrowwidth}}%
     \pgfpathmoveto{\pgfpoint{-\pgfarrowlength}{0pt}}%
     \pgfpathlineto{\pgfpoint{0pt}{-.5\pgfarrowwidth}}\pgfusepathqstroke}}
-\pgfdeclarearrow{name=ERzero,defaults={length=2.8mm,width=2.8mm},
+\pgfdeclarearrow{name=ERzero,defaults={length=2mm,width=2mm},
   setup code={\pgfarrowssettipend{0pt}\pgfarrowssetbackend{-\pgfarrowlength}%
     \pgfarrowssetlineend{-\pgfarrowlength}\pgfarrowssetvisualbackend{-\pgfarrowlength}},
-  drawing code={\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
+  drawing code={\pgfsetdash{}{0pt}\pgfpathcircle{\pgfpoint{-.5\pgfarrowlength}{0pt}}{.5\pgfarrowlength}%
     \pgfsetfillcolor{white}\pgfusepathqfillstroke}}
 %    \end{modeltexmanualcode}
 % \subsection{Cardinalities}
 %    \begin{modeltexmanualcode}
-\expandafter\def\csname modeltexer@t@1\endcsname{ERbar[]ERbar[]}
-\expandafter\def\csname modeltexer@t@01\endcsname{ERzero[]ERbar[]}
-\expandafter\def\csname modeltexer@t@N\endcsname{ERmany[]}
-\expandafter\def\csname modeltexer@t@1N\endcsname{ERmany[]ERbar[]}
-\expandafter\def\csname modeltexer@t@0N\endcsname{ERmany[]ERzero[]}
+\expandafter\def\csname modeltexer@t@1\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@01\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}
+\expandafter\def\csname modeltexer@t@N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@1N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@t@0N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}
+% PGF stacks a tip list outward from the line end at the start of a path but inward
+% at its end, so the list for the END of a line is the START list reversed.
+\expandafter\def\csname modeltexer@te@1\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@01\endcsname{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@N\endcsname{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@1N\endcsname{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\expandafter\def\csname modeltexer@te@0N\endcsname{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
 \expandafter\def\csname modeltexer@mm@1\endcsname{(1,1)}
 \expandafter\def\csname modeltexer@mm@01\endcsname{(0,1)}
 \expandafter\def\csname modeltexer@mm@N\endcsname{(0,N)}
@@ -222,10 +246,11 @@
   \modeltexer@cardkey{#1}%
   \@ifundefined{modeltexer@t@\modeltexer@a}%
     {\def\modeltexer@a{N}\PackageWarning{modeltex-er}{Unknown cardinality `#1'}}{}%
-  \expandafter\let\expandafter\modeltexer@spec\csname modeltexer@t@\modeltexer@a\endcsname}
+  \expandafter\let\expandafter\modeltexer@spec\csname modeltexer@t@\modeltexer@a\endcsname
+  \expandafter\let\expandafter\modeltexer@spece\csname modeltexer@te@\modeltexer@a\endcsname}
 \def\modeltexer@cards#1#2{%
   \modeltexer@tip{#1}\let\modeltexer@sa\modeltexer@spec
-  \modeltexer@tip{#2}\let\modeltexer@sb\modeltexer@spec
+  \modeltexer@tip{#2}\let\modeltexer@sb\modeltexer@spece
   \edef\modeltexer@do{\noexpand\tikzset{arrows={\modeltexer@sa-\modeltexer@sb}}}\modeltexer@do}
 \tikzset{er cards/.code 2 args={\modeltexer@cards{#1}{#2}}}
 %    \end{modeltexmanualcode}
@@ -301,6 +326,8 @@
 %    \begin{modeltexmanualcode}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
 \def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}
+\def\modeltexertipsize{2mm}\def\modeltexertipbar{1.72mm}\def\modeltexertipmany{2.6mm}
+\def\modeltexer@settip#1{\edef\modeltexertipsize{#1}\edef\modeltexertipbar{\the\dimexpr#1*86/100\relax}\edef\modeltexertipmany{\the\dimexpr#1*13/10\relax}}
 \newcommand\modeltexerset[1]{\pgfqkeys{/modeltexer}{#1}}
 \pgfqkeys{/modeltexer}{
   notation/.code={\edef\modeltexer@notation{#1}},
@@ -309,6 +336,7 @@
   icons/.code={\edef\modeltexer@iv{#1}\ifx\modeltexer@iv\modeltexer@true\modeltexer@iconstrue\else\modeltexer@iconsfalse\fi},
   icons/.default=true,
   name/.store in=\modeltexer@dname,
+  tip size/.code={\modeltexer@settip{#1}},
   monochrome/.code={\def\modeltexer@dmono{1}%
     \colorlet{modeltexer@gold}{white}\colorlet{modeltexer@golddark}{black}%
     \colorlet{modeltexer@fkblue}{black}\colorlet{modeltexer@nullred}{black}%
@@ -338,8 +366,10 @@
 %    \begin{modeltexmanualcode}
 \newcount\modeltexer@n
 \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@show{}
-\def\modeltexer@e@color{}\def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}
+\def\modeltexer@e@color{}\def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}\def\modeltexer@e@extra{}
 \pgfqkeys{/modeltexer/ent}{
+  associative/.code={\def\modeltexer@e@extra{rounded corners=8pt}},
+  style/.store in=\modeltexer@e@extra,
   color/.store in=\modeltexer@e@color,
   at/.store in=\modeltexer@e@at,
   weak/.code={\def\modeltexer@e@weak{er weak entity}},
@@ -350,11 +380,12 @@
 \def\modeltexer@drawentity#1#2#3#4{%
   \begingroup
   \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@color{}%
-  \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}%
+  \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}\def\modeltexer@e@extra{}%
   \let\modeltexer@e@show\modeltexer@showattr
   \pgfqkeys{/modeltexer/ent}{#1}%
   \def\modeltexer@stype{er/entity}\modeltex@resolve@shared\modeltexer@stype\modeltexer@sstyle
   \edef\modeltexer@e@atopt{\ifx\modeltexer@sstyle\@empty\else,\unexpanded\expandafter{\modeltexer@sstyle}\fi}%
+  \ifx\modeltexer@e@extra\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},\unexpanded\expandafter{\modeltexer@e@extra}}\fi
   \ifx\modeltexer@e@at\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},at={\modeltexer@e@at}}\fi
   \ifx\modeltexer@e@color\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},fill=\modeltexer@e@color}\fi
   \def\modeltexer@e@list{#4}%
@@ -479,6 +510,9 @@
 \pgfqkeys{/modeltexer/rel}{at/.store in=\modeltexer@r@at,
   route/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt route=#1,}},
   bend/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt bend=#1,}},
+  waypoints/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt waypoints={#1},}},
+  detour/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt detour=#1,}},
+  turn/.code={\edef\modeltexer@r@rt{\modeltexer@r@rt turn=#1,}},
   identifying/.store in=\modeltexer@r@ident,
   identifying/.default=true,
   total/.store in=\modeltexer@r@total,
@@ -740,6 +774,44 @@
 \endgroup
 \typeout{ER TEST restyle passed}
 
+% Test 6: crow's foot tip order. Near the entity the foot (or bar) comes first,
+% the optional circle lies farther out, at the start AND at the end of a line.
+\makeatletter
+\def\ERtestspec#1#2{\def\mtermpA{#2}\ifx\modeltexer@sa\mtermpA\else
+  \PackageError{modeltex-er-tests}{Start tip of #1 is \meaning\modeltexer@sa, expected #2}{}\fi}
+\def\ERtestend#1#2{\def\mtermpA{#2}\ifx\modeltexer@sb\mtermpA\else
+  \PackageError{modeltex-er-tests}{End tip of #1 is \meaning\modeltexer@sb, expected #2}{}\fi}
+\modeltexer@cards{0..N}{0..N}
+\ERtestspec{0..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..N}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{0..1}{0..1}
+\ERtestspec{0..1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..1}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\modeltexer@cards{1..N}{1..N}
+\ERtestspec{1..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{1..N}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{1}{N}
+\ERtestspec{1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\makeatother
+\typeout{ER TEST tip order passed}
+
+% Test 7: relationship waypoints and dashed lines (crow notation)
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)}]{wa}{WA}{}
+  \Entity[at={(4,-3)}]{wb}{WB}{}
+  \Relationship[waypoints={(-1.5,-1.5)},dashed]{wa.west}{1}{wb.west}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST waypoints passed}
+% Test 8: tip size key is accepted and routes keys reach the core
+\begin{ermodel}[notation=crow,tip size=1.5mm]
+  \Entity[at={(0,0)}]{ta}{TA}{}
+  \Entity[at={(4,-3)}]{tb}{TB}{}
+  \Relationship[route=uup,detour=4mm,turn=.4]{ta.north}{1}{tb.north@1/3}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST tip size passed}
+% Test 9: associative entities
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)},associative]{as}{AS}{}
+  \Entity[at={(4,0)},style={fill=gray!20}]{at}{AT}{}
+\end{ermodel}\par
+\typeout{ER TEST associative passed}
 % Test 5: Diagram isolation
 \begin{ermodel}[notation=crow,name=er-iso-1]
   \Entity[at={(0,0)}]{x}{First}{*id}

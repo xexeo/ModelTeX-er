@@ -51,6 +51,39 @@
 \endgroup
 \typeout{ER TEST restyle passed}
 
+\makeatletter
+\def\ERtestspec#1#2{\def\mtermpA{#2}\ifx\modeltexer@sa\mtermpA\else
+  \PackageError{modeltex-er-tests}{Start tip of #1 is \meaning\modeltexer@sa, expected #2}{}\fi}
+\def\ERtestend#1#2{\def\mtermpA{#2}\ifx\modeltexer@sb\mtermpA\else
+  \PackageError{modeltex-er-tests}{End tip of #1 is \meaning\modeltexer@sb, expected #2}{}\fi}
+\modeltexer@cards{0..N}{0..N}
+\ERtestspec{0..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..N}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{0..1}{0..1}
+\ERtestspec{0..1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..1}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\modeltexer@cards{1..N}{1..N}
+\ERtestspec{1..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{1..N}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{1}{N}
+\ERtestspec{1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\makeatother
+\typeout{ER TEST tip order passed}
+
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)}]{wa}{WA}{}
+  \Entity[at={(4,-3)}]{wb}{WB}{}
+  \Relationship[waypoints={(-1.5,-1.5)},dashed]{wa.west}{1}{wb.west}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST waypoints passed}
+\begin{ermodel}[notation=crow,tip size=1.5mm]
+  \Entity[at={(0,0)}]{ta}{TA}{}
+  \Entity[at={(4,-3)}]{tb}{TB}{}
+  \Relationship[route=uup,detour=4mm,turn=.4]{ta.north}{1}{tb.north@1/3}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST tip size passed}
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)},associative]{as}{AS}{}
+  \Entity[at={(4,0)},style={fill=gray!20}]{at}{AT}{}
+\end{ermodel}\par
+\typeout{ER TEST associative passed}
 \begin{ermodel}[notation=crow,name=er-iso-1]
   \Entity[at={(0,0)}]{x}{First}{*id}
 \end{ermodel}

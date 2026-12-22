@@ -21,6 +21,7 @@
       <nav class="nav-links">
         <a href="#overview">Visão Geral</a>
         <a href="#examples">Exemplos</a>
+        <a href="#sakila">Sakila</a>
         <a href="#languages">Linguagens</a>
         <a href="#install">Instalação</a>
         <a href="#modeltex-family-prefooter">Família</a>
@@ -171,6 +172,25 @@
       </div>
     </section>
 
+    <section id="sakila">
+      <div class="wrap">
+        <h2 class="sec-title">Um diagrama real: o banco de aluguel Sakila</h2>
+        <p class="sec-sub">16 entidades e 22 relacionamentos na notação pé de galinha, redesenhados a partir de um diagrama publicado. Linhas tracejadas são relacionamentos não identificadores; as contínuas, os identificadores das entidades associativas (arredondadas).</p>
+        <pre><code>\begin{ermodel}[notation=crow,tip size=1.7mm]
+  \Entity[at={(2.15,-1.30)}]{country}{country}{}
+  \Entity[at={(4.68,-1.33)}]{city}{city}{}
+  \Entity[at={(6.42,-8.38)},associative]{fcat}{film\_category}{}
+  \Relationship[dashed,route=hv]{city.east}{1}{address.north@.7}{0..N}{}
+  \Relationship[dashed,route=U.90,detour=25mm]{store.north@.15}{1}{customer.north@.75}{0..N}{}
+  \Relationship[dashed,route=sws]{language.south@1/3}{0..1}{film.north@1/3}{0..N}{}
+  \Relationship[route=hvh,turn=.45]{film.east@.3}{1}{fcat.west}{0..N}{}
+\end{ermodel}</code></pre>
+        <p>Rotas, âncoras por fração (<code>@.7</code>), nomes direcionais (<code>sws</code>), entidades <code>associative</code> e <code>tip size</code> vêm desta versão.</p>
+        <div class="fig"><img src="../ex-sakila.png" alt="Sakila ER diagram in crow's foot notation"></div>
+        <p><a href="../ex-sakila.tex">Baixe o código LaTeX completo</a></p>
+      </div>
+    </section>
+
     <section class="alt" id="languages">
       <div class="wrap">
         <h2 class="sec-title">Duas linguagens: Fácil e TikZ</h2>
@@ -200,6 +220,19 @@ lualatex modeltex-er.dtx</code></pre>
   \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
   \Relationship{book}{1..N}{auth}{0..N}{written by}
 \end{ermodel}</code></pre>
+      </div>
+    </section>
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">Referências, Padrões e Ferramentas</h2>
+        <ul>
+          <li><a href="https://doi.org/10.1145/320434.320440" target="_blank" rel="noopener">Chen, P. P. (1976). The entity-relationship model. ACM TODS 1(1)</a></li>
+          <li><a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG Diagram Definition 1.1</a></li>
+          <li><a href="https://dev.mysql.com/doc/sakila/en/" target="_blank" rel="noopener">Sakila sample database (MySQL)</a></li>
+          <li><a href="https://tikz.dev/" target="_blank" rel="noopener">PGF/TikZ manual</a></li>
+          <li><a href="https://xexeo.github.io/ModelTeX-base/" target="_blank" rel="noopener">ModelTeX-base</a></li>
+          <li><a href="https://xexeo.github.io/ModelTeX/" target="_blank" rel="noopener">ModelTeX</a></li>
+        </ul>
       </div>
     </section>
   </main>
