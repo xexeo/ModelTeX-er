@@ -84,6 +84,44 @@
   \Entity[at={(4,0)},style={fill=gray!20}]{at}{AT}{}
 \end{ermodel}\par
 \typeout{ER TEST associative passed}
+\makeatletter
+\def\ERtestcolor#1#2{\edef\mtermpA{#2}\ifx\modeltexer@e@color\mtermpA\else
+  \PackageError{modeltex-er-tests}{Archetype colour of #1 is `\modeltexer@e@color', expected `\mtermpA'}{}\fi}
+\begingroup
+  \def\modeltexer@e@color{}\def\modeltexer@e@arch{role}\modeltexer@useArchetype\ERtestcolor{role without profile}{}
+  \modeltexerset{profile=uml in color}
+  \modeltexer@useArchetype\ERtestcolor{role}{ercoad-role}
+  \def\modeltexer@e@color{}\def\modeltexer@e@arch{moment-interval}\modeltexer@useArchetype\ERtestcolor{moment-interval}{ercoad-mi}
+  \def\modeltexer@e@color{red}\modeltexer@useArchetype\ERtestcolor{explicit colour}{red}
+  \def\modeltexer@e@color{}\def\modeltexer@dmono{1}\modeltexer@useArchetype\ERtestcolor{monochrome}{}
+\endgroup
+\makeatother
+\providecommand\Role{user role}
+\begin{ermodel}[notation=crow,profile=uml in color,name=er-coad]
+  \PartyPlaceThing[at={(0,0)}]{per}{Person}{*id, name}
+  \Role[at={(5,0)}]{ten}{Tenant}{}
+  \MomentInterval[at={(10,0)}]{ren}{Rental}{*id, start}
+  \Description[at={(10,-3)},color=blue!10]{pla}{Plan}{*id}
+  \Relationship{per}{1}{ten}{0..N}{}
+  \Relationship{ten}{1}{ren}{0..N}{}
+  \Relationship{pla}{1}{ren}{0..N}{}
+  \ArchetypeLegend[at={(0,-3)}]
+\end{ermodel}\par
+\begin{ermodel}[notation=chen,profile=uml in color,stereotypes=false,name=er-coad-chen]
+  \MomentInterval[at={(0,0)}]{a}{Sale}{*id}
+\end{ermodel}
+\begin{ermodel}[notation=idef1x,profile=uml in color,monochrome,name=er-coad-mono]
+  \MomentInterval[at={(0,0)}]{a}{Sale}{*id, day}
+\end{ermodel}
+{\fontencoding{OT1}\selectfont
+\begin{ermodel}[notation=crow,profile=uml in color,name=er-coad-ot1]
+  \Description[at={(0,0)}]{a}{Plan}{*id}
+\end{ermodel}}
+\begin{ermodel}[notation=crow,name=er-coad-off]
+  \Entity[at={(0,0)},archetype=role]{a}{Plain}{*id}
+\end{ermodel}
+\def\mtermpA{user role}\ifx\Role\mtermpA\else\PackageError{modeltex-er-tests}{The profile leaked \string\Role}{}\fi
+\typeout{ER TEST uml in color passed}
 \begin{ermodel}[notation=crow,name=er-iso-1]
   \Entity[at={(0,0)}]{x}{First}{*id}
 \end{ermodel}

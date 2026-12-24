@@ -31,6 +31,10 @@ Attribute prefixes: `*` primary key, `@` foreign key, `!` not null, `+` multival
 \NaryRelationship[total={prj}]{sp}{supplies}{sup/N, prj/M, prt/P}
 ```
 
+![UML in Color archetypes](docs/ex-umlincolor.png)
+
+`profile=uml in color` (or the package option `umlincolor`) adds the four archetypes of UML in Color, with the names and colours of ModelTeX-uml: `\MomentInterval`, `\Role`, `\PartyPlaceThing`, `\Description`, and `\ArchetypeLegend`.
+
 ## Source
 
 Everything comes from `modeltex-er.dtx` (literate program). `modeltex-er.ins` is written by hand; `latex modeltex-er.ins` generates `modeltex-er.sty`, and `lualatex modeltex-er.dtx` typesets the manual.

@@ -160,6 +160,20 @@
 \end{ermodel}</code></pre>
         <div class="fig"><img src="ex-nary.png" alt="Chen ternary relationship Supplier, Project, Part"></div>
 
+        <h3 style="margin-top:32px;">UML in Color (<code>profile=uml in color</code>)</h3>
+        <p>The four archetypes of Coad, Lefebvre and De Luca, with the same names and colours as ModelTeX-uml: <code>\MomentInterval</code> (pink), <code>\Role</code> (yellow), <code>\PartyPlaceThing</code> (green) and <code>\Description</code> (blue).</p>
+        <pre><code>\begin{ermodel}[profile=uml in color]
+  \PartyPlaceThing[at={(0,0)}]{per}{Person}{*id, name}
+  \Role[at={(5,0)}]{ten}{Tenant}{*id, person\_id}
+  \MomentInterval[at={(10,0)}]{ren}{Rental}{*id, start, end}
+  \Description[at={(10,-3)}]{pla}{RentalPlan}{*id, price}
+  \Relationship{per}{1}{ten}{0..N}{}
+  \Relationship{ten}{1}{ren}{0..N}{}
+  \Relationship{pla}{1}{ren}{0..N}{}
+  \ArchetypeLegend[at={(-1.5,-3)}]
+\end{ermodel}</code></pre>
+        <div class="fig"><img src="ex-umlincolor.png" alt="Crow's foot ER diagram with the four UML in Color archetypes"></div>
+
         <h3 style="margin-top:32px;">Pure black-and-white (<code>monochrome</code>)</h3>
         <p>Strict black-and-white output (white fills, black strokes, text, and attribute icons, zero accent colours) via <code>[monochrome]</code>.</p>
         <pre><code>\begin{ermodel}[notation=crow,icons=true,monochrome]

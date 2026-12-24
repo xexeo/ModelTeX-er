@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-er.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-er}[2026/12/22 v0.5.0 entity-relationship diagrams with TikZ]
+\ProvidesPackage{modeltex-er}[2026/12/24 v0.5.1 entity-relationship diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,calc}
 \ModelTeXDeclareDiagramKind{er/diagram}{}
@@ -131,6 +131,42 @@
     \ifx\modeltexer@notation\modeltexer@t@chen\ifmodeltexer@ipk\noexpand\modeltexerUnderline{\unexpanded\expandafter{\modeltexer@itext}}\else
       \unexpanded\expandafter{\modeltexer@itext}\fi\else\unexpanded\expandafter{\modeltexer@itext}\fi\fi\fi
     \ifmodeltexer@inn\noexpand\,\noexpand\ernull\fi}}
+\definecolor{ercoad-mi}{HTML}{F7B9C8}
+\definecolor{ercoad-role}{HTML}{FFF29A}
+\definecolor{ercoad-ppt}{HTML}{B9E6B3}
+\definecolor{ercoad-desc}{HTML}{B5D3F1}
+\newif\ifmodeltexer@coad
+\newif\ifmodeltexer@stereo\modeltexer@stereotrue
+\def\modeltexer@archdef#1#2#3{%
+  \expandafter\def\csname modeltexer@arch@c@#1\endcsname{#2}%
+  \expandafter\def\csname modeltexer@arch@n@#1\endcsname{#3}}
+\modeltexer@archdef{moment-interval}{ercoad-mi}{moment-interval}
+\modeltexer@archdef{role}{ercoad-role}{role}
+\modeltexer@archdef{party-place-thing}{ercoad-ppt}{party, place or thing}
+\modeltexer@archdef{description}{ercoad-desc}{description}
+\newcommand\ersetarchetype[2]{%
+  \@ifundefined{modeltexer@arch@n@#1}%
+    {\PackageError{modeltex-er}{Unknown archetype `#1'}{Use moment-interval, role, party-place-thing or description.}}%
+    {\expandafter\def\csname modeltexer@arch@n@#1\endcsname{#2}}}
+\def\modeltexer@coadcmds{%
+  \DeclareDocumentCommand\MomentInterval{O{} m m m}{\Entity[archetype=moment-interval,##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\Role{O{} m m m}{\Entity[archetype=role,##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\PartyPlaceThing{O{} m m m}{\Entity[archetype=party-place-thing,##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\Description{O{} m m m}{\Entity[archetype=description,##1]{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\ArchetypeLegend{O{}}{\modeltexer@archlegend{##1}}}
+\def\modeltexer@l@at{(0,0)}\def\modeltexer@l@sep{4mm}
+\pgfqkeys{/modeltexer/legend}{at/.store in=\modeltexer@l@at,sep/.store in=\modeltexer@l@sep}
+\tikzset{er archetype legend/.style={draw,minimum width=4mm,minimum height=2.6mm,inner sep=0pt,outer sep=0pt},
+  er archetype legend text/.style={font=\footnotesize,inner sep=1.5pt,anchor=west}}
+\def\modeltexer@archlegend#1{%
+  \begingroup\def\modeltexer@l@at{(0,0)}\def\modeltexer@l@sep{4mm}\pgfqkeys{/modeltexer/legend}{#1}%
+  \edef\modeltexer@do{\noexpand\coordinate (modeltexer-lg) at \modeltexer@l@at;}\modeltexer@do
+  \@for\modeltexer@x:=moment-interval,role,party-place-thing,description\do{%
+    \edef\modeltexer@lc{\ifnum\modeltexer@dmono=1 white\else\csname modeltexer@arch@c@\modeltexer@x\endcsname\fi}%
+    \node[er archetype legend,anchor=west,fill=\modeltexer@lc] (modeltexer-lb) at (modeltexer-lg) {};%
+    \node[er archetype legend text] (modeltexer-lt) at (modeltexer-lb.east) {\csname modeltexer@arch@n@\modeltexer@x\endcsname};%
+    \coordinate (modeltexer-lg) at ([xshift=\modeltexer@l@sep]modeltexer-lt.east);}%
+  \endgroup}
 \def\modeltexer@notation{crow}\def\modeltexer@showattr{true}\def\modeltexer@cardfmt{range}
 \def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}
 \def\modeltexertipsize{2mm}\def\modeltexertipbar{1.72mm}\def\modeltexertipmany{2.6mm}
@@ -148,17 +184,23 @@
     \colorlet{modeltexer@gold}{white}\colorlet{modeltexer@golddark}{black}%
     \colorlet{modeltexer@fkblue}{black}\colorlet{modeltexer@nullred}{black}%
     \colorlet{modeltexer@attrgray}{black}},
+  profile/.is choice,
+  profile/uml in color/.code={\modeltexer@coadtrue},
+  profile/none/.code={\modeltexer@coadfalse},
+  stereotypes/.is if=modeltexer@stereo,
   .unknown/.code={\modeltex@appendopt\modeltexer@drest{#1}}}
 \DeclareOption{chen}{\def\modeltexer@notation{chen}}
 \DeclareOption{crow}{\def\modeltexer@notation{crow}}
 \DeclareOption{uml}{\def\modeltexer@notation{uml}}
 \DeclareOption{idef1x}{\def\modeltexer@notation{idef1x}}
 \DeclareOption{icons}{\modeltexer@iconstrue}
+\DeclareOption{umlincolor}{\modeltexer@coadtrue}
 \ProcessOptions\relax
 \newenvironment{ermodel}[1][]{%
   \begingroup
   \def\modeltexer@dname{}\def\modeltexer@dmono{0}\def\modeltexer@drest{}%
   \modeltexerset{#1}%
+  \ifmodeltexer@coad\modeltexer@coadcmds\fi
   \pgfkeysifdefined{/tikz/handle active characters in nodes}%
     {\def\modeltexer@hac{,handle active characters in nodes=false}}{\def\modeltexer@hac{}}%
   \edef\modeltexer@mtargs{kind=er/diagram%
@@ -175,18 +217,35 @@
   associative/.code={\def\modeltexer@e@extra{rounded corners=8pt}},
   style/.store in=\modeltexer@e@extra,
   color/.store in=\modeltexer@e@color,
+  archetype/.store in=\modeltexer@e@arch,
   at/.store in=\modeltexer@e@at,
   weak/.code={\def\modeltexer@e@weak{er weak entity}},
   attr dir/.store in=\modeltexer@e@dir,
   attr dist/.store in=\modeltexer@e@dist,
   attr spread/.store in=\modeltexer@e@spread,
   attributes/.store in=\modeltexer@e@show}
+\def\modeltexer@stname{}
+\def\modeltexer@useArchetype{%
+  \def\modeltexer@stname{}%
+  \ifmodeltexer@coad\ifx\modeltexer@e@arch\@empty\else
+    \@ifundefined{modeltexer@arch@c@\modeltexer@e@arch}%
+      {\PackageError{modeltex-er}{Unknown archetype `\modeltexer@e@arch'}{Use moment-interval, role, party-place-thing or description.}}%
+      {\ifnum\modeltexer@dmono=1 \else\ifx\modeltexer@e@color\@empty
+         \edef\modeltexer@e@color{\csname modeltexer@arch@c@\modeltexer@e@arch\endcsname}\fi\fi
+       \ifmodeltexer@stereo\expandafter\let\expandafter\modeltexer@stname\csname modeltexer@arch@n@\modeltexer@e@arch\endcsname\fi}%
+  \fi\fi}
+\def\modeltexer@guil#1#2{% OT1 has no guillemets: fall back to the mathematical signs
+  \ifcsname\f@encoding\expandafter\string\csname guillemot#1\endcsname\endcsname\csname guillemot#1\endcsname\else$#2$\fi}
+\def\modeltexer@withst#1{%
+  \ifx\modeltexer@stname\@empty#1\else
+    \begin{tabular}{@{}c@{}}{\normalfont\scriptsize\modeltexer@guil{left}{\ll}\,\modeltexer@stname\,\modeltexer@guil{right}{\gg}}\\#1\end{tabular}\fi}
 \def\modeltexer@drawentity#1#2#3#4{%
   \begingroup
   \def\modeltexer@e@at{}\def\modeltexer@e@weak{er entity}\def\modeltexer@e@dir{up}\def\modeltexer@e@color{}%
   \def\modeltexer@e@dist{2.3}\def\modeltexer@e@spread{45}\def\modeltexer@e@extra{}%
-  \let\modeltexer@e@show\modeltexer@showattr
+  \let\modeltexer@e@show\modeltexer@showattr\def\modeltexer@e@arch{}%
   \pgfqkeys{/modeltexer/ent}{#1}%
+  \modeltexer@useArchetype
   \def\modeltexer@stype{er/entity}\modeltex@resolve@shared\modeltexer@stype\modeltexer@sstyle
   \edef\modeltexer@e@atopt{\ifx\modeltexer@sstyle\@empty\else,\unexpanded\expandafter{\modeltexer@sstyle}\fi}%
   \ifx\modeltexer@e@extra\@empty\else\edef\modeltexer@e@atopt{\unexpanded\expandafter{\modeltexer@e@atopt},\unexpanded\expandafter{\modeltexer@e@extra}}\fi
@@ -215,12 +274,12 @@
   \ModelTeXIfCollectingTF
     {\ModelTeXStageNode{#2}{\modeltexer@drawentity{#1}{#2}{#3}{#4}}}
     {\modeltexer@drawentity{#1}{#2}{#3}{#4}}}
-\def\modeltexer@mknode#1#2#3{\edef\modeltexer@do{\noexpand\node[#1] (#2) {\unexpanded{#3}};}\modeltexer@do}
+\def\modeltexer@mknode#1#2#3{\edef\modeltexer@do{\noexpand\node[#1] (#2) {\noexpand\modeltexer@withst{\unexpanded{#3}}};}\modeltexer@do}
 \def\modeltexer@attrnode#1#2#3{%
   \ifx\modeltexer@notation\modeltexer@t@idef
-    \node[#1] (#2) {\textbf{#3}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@bodyk\end{tabular}\nodepart{three}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
+    \node[#1] (#2) {\modeltexer@withst{\textbf{#3}}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@bodyk\end{tabular}\nodepart{three}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
   \else
-    \node[#1] (#2) {\textbf{#3}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
+    \node[#1] (#2) {\modeltexer@withst{\textbf{#3}}\nodepart{two}\begin{tabular}[t]{@{}l@{}}\modeltexer@body\end{tabular}};%
   \fi}
 \def\modeltexer@true{true}\def\modeltexer@weak{er weak entity}
 \def\modeltexer@mkbody{%
